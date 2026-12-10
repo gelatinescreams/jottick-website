@@ -11,8 +11,13 @@
 <meta property="og:title" content="JotTick : A notes, checklists, and task management integration for Home Assistant">
 <meta property="og:description" content="Jot notes. Tick tasks. Get notified. A powerful notes, checklists, and task management integration for Home Assistant with mobile notifications and recurring resets.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://github.com/gelatinescreams/JotTick">
+<meta property="og:url" content="https://jottick.com/">
 <meta property="og:image" content="https://raw.githubusercontent.com/gelatinescreams/jottick-website/main/logo_readme.png">
+<link rel="canonical" href="https://jottick.com/">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="JotTick : A notes, checklists, and task management integration for Home Assistant">
@@ -507,7 +512,7 @@
     
     @media (max-width: 768px) {
       .sidebar { display: none; }
-      .app-container { margin-left: 0; }
+      .app-container { margin-left: 0; min-width: 0; }
       .header { padding: 12px 16px; }
       .header-actions { display: none; }
       .mobile-menu-btn { display: block; }
@@ -534,6 +539,23 @@
     ::-webkit-scrollbar-track { background: var(--bg-secondary); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+    .note-content a { color: var(--accent); }
+    .whats-new { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); margin-bottom: 24px; }
+    .whats-new summary { list-style: none; cursor: pointer; padding: 14px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .whats-new summary::-webkit-details-marker { display: none; }
+    .whats-new-tag { background: var(--accent-muted); color: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+    .whats-new-title { font-size: 0.95rem; font-weight: 600; }
+    .whats-new-lead { font-size: 0.85rem; color: var(--text-secondary); flex: 1; min-width: 200px; }
+    .whats-new-toggle { font-size: 0.8rem; color: var(--accent); }
+    .whats-new-toggle::after { content: 'Show details ▾'; }
+    .whats-new[open] .whats-new-toggle::after { content: 'Hide details ▴'; }
+    .whats-new-body { padding: 0 20px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
+    .whats-new-group { background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 12px 14px; }
+    .whats-new-group h4 { font-size: 0.85rem; margin-bottom: 6px; color: var(--text-primary); }
+    .whats-new-group ul { padding-left: 1.1em; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.55; }
+    .whats-new-group li { margin-bottom: 3px; }
+    .whats-new-footer { grid-column: 1 / -1; font-size: 0.8rem; color: var(--text-muted); }
+    .whats-new-footer a { color: var(--accent); }
   </style>
 </head>
 <body>
@@ -549,12 +571,12 @@
   </div>
   <nav class="mobile-menu-nav">
     <div class="mobile-nav-section">Demo Navigation</div>
-    <a href="#" class="mobile-nav-item active" onclick="switchTabMobile('notes')">📝 Notes</a>
-    <a href="#" class="mobile-nav-item" onclick="switchTabMobile('lists')">☑️ Checklists</a>
-    <a href="#" class="mobile-nav-item" onclick="switchTabMobile('tasks')">📋 Tasks</a>
-    <a href="#" class="mobile-nav-item" onclick="switchTabMobile('kanban')">📊 Kanban</a>
-    <a href="#" class="mobile-nav-item" onclick="switchTabMobile('calendar')">📅 Calendar</a>
-    <a href="#" class="mobile-nav-item" onclick="switchTabMobile('points')">⭐ Points</a>
+    <a href="#" class="mobile-nav-item active" data-tab="notes" onclick="event.preventDefault();switchTabMobile('notes')">📝 Notes</a>
+    <a href="#" class="mobile-nav-item" data-tab="lists" onclick="event.preventDefault();switchTabMobile('lists')">☑️ Checklists</a>
+    <a href="#" class="mobile-nav-item" data-tab="tasks" onclick="event.preventDefault();switchTabMobile('tasks')">📋 Tasks</a>
+    <a href="#" class="mobile-nav-item" data-tab="kanban" onclick="event.preventDefault();switchTabMobile('kanban')">📊 Kanban</a>
+    <a href="#" class="mobile-nav-item" data-tab="calendar" onclick="event.preventDefault();switchTabMobile('calendar')">📅 Calendar</a>
+    <a href="#" class="mobile-nav-item" data-tab="points" onclick="event.preventDefault();switchTabMobile('points')">⭐ Points</a>
     <div class="mobile-nav-divider"></div>
     <div class="mobile-nav-section">Links</div>
     <a href="https://github.com/gelatinescreams/JotTick" target="_blank" class="mobile-nav-item">⭐ GitHub Repository</a>
@@ -609,7 +631,7 @@
         <img src="logo.png" alt="JotTick">
         JotTick
       </div>
-      <span class="demo-badge">JUST A DEMO! ONLY FOR USING FUNTIONS. NOT FINAL THEME</span>
+      <span class="demo-badge">JUST A DEMO! ONLY FOR TRYING FUNCTIONS. NOT THE FINAL THEME</span>
     </div>
     <div class="header-actions">
       <a href="https://github.com/gelatinescreams/JotTick" target="_blank" class="header-btn">⭐ GitHub</a>
@@ -629,6 +651,86 @@
   </div>
 
   <main class="main">
+    <details class="whats-new" id="whats-new">
+      <summary>
+        <span class="whats-new-tag">New</span>
+        <span class="whats-new-title">What's new in 1.6.0</span>
+        <span class="whats-new-lead">Big security update. Please upgrade. Plus optional AI assistant support, more Assist and a whole lot of bug squashing.</span>
+        <span class="whats-new-toggle"></span>
+      </summary>
+      <div class="whats-new-body">
+        <div class="whats-new-group">
+          <h4>Big security update. Please upgrade</h4>
+          <ul>
+            <li>Locked down image uploads and file paths so nothing can be written or copied where it should not be; thanks <a href="https://github.com/sparke17" target="_blank" rel="noopener noreferrer">@sparke17</a></li>
+            <li>Everything you type is now escaped on the dashboard. Titles, items, names, prizes and imported events can no longer run scripts</li>
+            <li>HTML notes now live in a sandbox and markdown links only allow http and https</li>
+            <li>iCal imports are cleaned up, size capped, and one nasty repeat rule can no longer freeze Home Assistant; thanks <a href="https://github.com/howiea" target="_blank" rel="noopener noreferrer">@howiea</a></li>
+            <li>Calendar exports are private now. Export, click the download link, done. Old public exports get removed</li>
+            <li>Sensitive services (iCal import, file import, points admin stuff) now need a Home Assistant admin or a linked points admin</li>
+          </ul>
+        </div>
+        <div class="whats-new-group">
+          <h4>Optional AI assistant support</h4>
+          <ul>
+            <li>If you use an AI conversation agent in Home Assistant (OpenAI, Google Gemini, Ollama, Anthropic, etc), new scripts let it read JotTick, add list items, check items off, add tasks, move tasks, and create lists, task lists and notes</li>
+            <li>Expose the jottick_ai scripts to Assist and "Make a camping list and add a tent"</li>
+            <li>Not using an AI agent? Nothing changes for you</li>
+          </ul>
+        </div>
+        <div class="whats-new-group">
+          <h4>More Assist</h4>
+          <ul>
+            <li>Added the task commands that were in the docs but never actually worked (oops). "Set fix bug to in progress on project", "Complete call client in work tasks"</li>
+            <li>Now tells you when a list is not found instead of pretending it worked (good old double check)</li>
+          </ul>
+        </div>
+        <div class="whats-new-group">
+          <h4>Bug squashing</h4>
+          <ul>
+            <li>Deleted notes, lists and tasks no longer leave ghost "unavailable" entities behind. Old ones get cleaned up on restart</li>
+            <li>Deleting a list or task also removes its recurring resets and reminders. One stale reset can no longer stop the rest</li>
+            <li>Quarterly (last day) resets now fire at the end of the actual quarter</li>
+            <li>Editing items, due dates and images shows up right away</li>
+            <li>Calendar popup works again, the calendar follows the month you are looking at, and every recurring type shows up</li>
+            <li>Times and dates use your Home Assistant time zone (no more surprise UTC)</li>
+            <li>Imported overnight and multi day events end on the right day, and big feeds no longer get cut off</li>
+            <li>Stats tiles show numbers again</li>
+            <li>User Achievements card, Leaderboard and History toggles, and Allow self claim actually do something now!</li>
+            <li>Clear buttons really clear the data and added extra precaution</li>
+            <li>Refresh Notifiers, quick action names and the iCal import boxes all fixed</li>
+          </ul>
+        </div>
+        <div class="whats-new-group">
+          <h4>Faster</h4>
+          <ul>
+            <li>No more polling every 30 seconds, saves are batched, and the dashboard only watches JotTick</li>
+            <li>Big attributes are kept out of your recorder database</li>
+          </ul>
+        </div>
+        <div class="whats-new-group">
+          <h4>Little things</h4>
+          <ul>
+            <li>Press Enter to add list items and tasks</li>
+            <li>New column colors are not black anymore</li>
+            <li>Points, prizes and achievements services now show up properly in Developer Tools</li>
+          </ul>
+        </div>
+        <div class="whats-new-group">
+          <h4>Upgrade Information</h4>
+          <ul>
+            <li>Core plugin files changed in 1.6.0, replace them all</li>
+            <li>Replace all scripts, automations, inputs, intent_script.yaml and custom_sentences if you use this method</li>
+            <li>(Recommended Method) Replace packages/jottick.yaml if using packages</li>
+            <li>Replace your dashboard with the new jottick_dashboard.yaml</li>
+            <li>Using an AI conversation agent? Turn on "Prefer handling commands locally" in your voice assistant and expose the jottick_ai scripts to Assist</li>
+            <li>Using the old public calendar export link? Hit Export on the calendar tab for a new private one</li>
+          </ul>
+        </div>
+        <div class="whats-new-footer">+ More in the <a href="https://github.com/gelatinescreams/JotTick/blob/main/changelog.md" target="_blank" rel="noopener noreferrer">changelog</a></div>
+      </div>
+    </details>
+
     <div class="tab-content active" id="notes-tab">
       <div class="create-form">
         <div class="form-title">Create New Note</div>
@@ -912,13 +1014,10 @@ function switchTabMobile(tabName) {
   document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
   document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
   document.getElementById(tabName + '-tab').classList.add('active');
-  document.querySelectorAll('.mobile-nav-item').forEach(item => {
-    if (item.textContent.toLowerCase().includes(tabName.replace('s',''))) {
-      item.classList.add('active');
-    } else if (!item.href.includes('github') && !item.href.includes('hacs')) {
-      item.classList.remove('active');
-    }
+  document.querySelectorAll('.mobile-nav-item[data-tab]').forEach(item => {
+    item.classList.toggle('active', item.dataset.tab === tabName);
   });
+  if (tabName === 'calendar') renderCalendar();
 }
 
 const devices = [
@@ -948,6 +1047,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSampleData();
   createVoiceNote();
   renderAll();
+  renderAssist();
 });
 
 function initTabs() {
@@ -957,6 +1057,10 @@ function initTabs() {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       tab.classList.add('active');
       document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+      document.querySelectorAll('.mobile-nav-item[data-tab]').forEach(item => {
+        item.classList.toggle('active', item.dataset.tab === tab.dataset.tab);
+      });
+      if (tab.dataset.tab === 'calendar') renderCalendar();
     });
   });
 }
@@ -983,9 +1087,18 @@ function initLockToggle() {
 function initImageUpload() {
   document.getElementById('note-image-input').addEventListener('change', (e) => {
     Array.from(e.target.files).forEach(file => {
+      if (!/^image\/(png|jpeg|gif|webp|bmp)$/.test(file.type)) {
+        showToast(`Skipped ${file.name}: not a supported image`);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
-        noteImages.push({ name: file.name, data: ev.target.result });
+        const data = ev.target.result;
+        if (!isSafeImageData(data)) {
+          showToast(`Skipped ${file.name}: not a supported image`);
+          return;
+        }
+        noteImages.push({ name: file.name, data });
         renderImagePreviews();
       };
       reader.readAsDataURL(file);
@@ -994,10 +1107,14 @@ function initImageUpload() {
   });
 }
 
+function isSafeImageData(data) {
+  return typeof data === 'string' && /^data:image\/(png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/=]+$/.test(data);
+}
+
 function renderImagePreviews() {
   document.getElementById('note-images').innerHTML = noteImages.map((img, i) => `
     <div class="preview-thumb">
-      <img src="${img.data}" alt="${img.name}">
+      <img src="${escapeHtml(img.data)}" alt="${escapeHtml(img.name)}">
       <button class="preview-remove" onclick="removePreviewImage(${i})">×</button>
     </div>
   `).join('');
@@ -1075,7 +1192,7 @@ function loadSampleData() {
   
   notes = notes.concat([
     { id: id1, title: 'Welcome to JotTick for Home Assistant! 👋', content: 'JotTick is an integration for Home Assistant. This is an interactive demo. Try the <strong>Send</strong> button to see device selection and scheduling!', format: 'html', images: [], locked: false, created: new Date(Date.now() - 3600000).toISOString() },
-    { id: id2, title: 'Looking for JotTick without Home Assistant?', content: 'Looking for a standalone version of JotTick without needing Home Assistant? Its right here <a target="_blank" style="color:var(--accent)" href="https://jotty.page/">https://jotty.page/</a> and its the inspiration for this one! Want a Jotty integration with Home Assistant? <a target="_blank" style="color:var(--accent)" href="https://jotty.page/">Check out that integration here</a>. Otherwise, enjoy JotTick :)', format: 'md', images: [], locked: false, created: new Date(Date.now() - 7200000).toISOString() },	
+    { id: id2, title: 'Looking for JotTick without Home Assistant?', content: 'Looking for a standalone version of JotTick without needing Home Assistant? Its right here [https://jotty.page/](https://jotty.page/) and its the inspiration for this one! Want a Jotty integration with Home Assistant? [Check out that integration here](https://jotty.page/). Otherwise, enjoy JotTick :)', format: 'md', images: [], locked: false, created: new Date(Date.now() - 7200000).toISOString() },	
     { id: id3, title: 'Markdown Example', content: '# Heading 1\n\nThis note uses **markdown** formatting.\n\n## Features\n- Bold with `**text**`\n- *Italic* with `*text*`\n\n> Blockquotes work too!', format: 'md', images: [], locked: false, created: new Date(Date.now() - 7200000).toISOString() },
     { id: id4, title: 'Password Protected 🔒', content: 'Secret content revealed!', format: 'html', images: [], locked: true, password: 'demo', created: new Date(Date.now() - 10800000).toISOString() }
   ]);
@@ -1266,13 +1383,14 @@ function renderNotes() {
       </div>`;
     }
     
-    const contentHtml = note.format === 'md' ? `<div class="note-content markdown">${renderMarkdown(note.content)}</div>` : `<div class="note-content">${note.content.replace(/\n/g, '<br>')}</div>`;
-    const imagesHtml = note.images.length > 0 ? `<div class="note-images">${note.images.map(img => `<div class="note-image" onclick="openImageModal('${img.data}')"><img src="${img.data}"></div>`).join('')}</div>` : '';
+    const contentHtml = note.format === 'md' ? `<div class="note-content markdown">${renderMarkdown(note.content)}</div>` : `<div class="note-content">${sanitizeHtml(note.content.replace(/\n/g, '<br>'))}</div>`;
+    const safeImages = note.images.map((img, idx) => ({ img, idx })).filter(({ img }) => isSafeImageData(img.data));
+    const imagesHtml = safeImages.length > 0 ? `<div class="note-images">${safeImages.map(({ img, idx }) => `<div class="note-image" onclick="openNoteImage('${note.id}',${idx})"><img src="${escapeHtml(img.data)}" alt="${escapeHtml(img.name || '')}"></div>`).join('')}</div>` : '';
     
     const voiceIndicator = isVoice ? `
       <div class="voice-indicator">
         <span class="voice-icon">🎙️</span>
-        <span class="voice-text">Voice note • Auto-deletes in <span class="voice-countdown" id="voice-countdown">5:00</span></span>
+        <span class="voice-text">Voice note • Deletes itself in <span class="voice-countdown" id="voice-countdown">5:00</span></span>
       </div>
     ` : '';
     
@@ -1298,7 +1416,7 @@ function renderNotes() {
       </div>
       <div class="panel panel-send" id="send-panel-${note.id}">
         <div class="panel-title">📤 Send Note</div>
-        <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}">${d.name}</label>`).join('')}</div>
+        <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${escapeHtml(d.id)}">${escapeHtml(d.name)}</label>`).join('')}</div>
         <div class="mode-tabs">
           <button class="mode-tab active" data-mode="now" onclick="setSendMode('${note.id}','now')">Send Now</button>
           <button class="mode-tab" data-mode="schedule" onclick="setSendMode('${note.id}','schedule')">Schedule</button>
@@ -1310,7 +1428,7 @@ function renderNotes() {
           <button class="btn btn-sm" onclick="sendNoteNow('${note.id}')">Send Now</button>
           <button class="btn btn-sm btn-secondary" onclick="scheduleNote('${note.id}')" id="schedule-btn-${note.id}" style="display:none;">Schedule</button>
         </div>
-        ${schedules.length > 0 ? `<div class="pending-schedules"><div class="pending-title">📅 Pending Schedules</div>${schedules.map(s => `<div class="pending-item"><div><div class="pending-info">${s.devices.map(id => devices.find(d=>d.id===id)?.name || id).join(', ')}</div><div class="pending-time">${formatDate(s.time)}</div></div><button class="btn btn-sm btn-danger" onclick="cancelSchedule('${note.id}','${s.id}')">Cancel</button></div>`).join('')}</div>` : ''}
+        ${schedules.length > 0 ? `<div class="pending-schedules"><div class="pending-title">📅 Pending Schedules</div>${schedules.map(s => `<div class="pending-item"><div><div class="pending-info">${escapeHtml(s.devices.map(id => devices.find(d=>d.id===id)?.name || id).join(', '))}</div><div class="pending-time">${formatDate(s.time)}</div></div><button class="btn btn-sm btn-danger" onclick="cancelSchedule('${note.id}','${s.id}')">Cancel</button></div>`).join('')}</div>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -1344,6 +1462,7 @@ function deleteList(id) {
         lists = lists.filter(l => l.id !== id);
         delete listRecurring[id];
         delete listReminders[id];
+        clearItemRecurring(id);
         renderLists();
         showToast('Checklist deleted');
       }, 400);
@@ -1351,6 +1470,7 @@ function deleteList(id) {
       lists = lists.filter(l => l.id !== id);
       delete listRecurring[id];
       delete listReminders[id];
+      clearItemRecurring(id);
       renderLists();
       showToast('Checklist deleted');
     }
@@ -1384,7 +1504,36 @@ function toggleHideCompletedTasks() {
 
 function deleteListItem(listId, itemIndex) {
   lists.find(l => l.id === listId).items.splice(itemIndex, 1);
+  dropItemRecurring(listId, itemIndex, 1);
   renderLists();
+}
+
+function clearItemRecurring(parentId) {
+  Object.keys(itemRecurring).forEach(key => {
+    if (itemRecurring[key].parentId === parentId) delete itemRecurring[key];
+  });
+}
+
+function dropItemRecurring(parentId, start, count) {
+  const shifted = {};
+  Object.keys(itemRecurring).forEach(key => {
+    const rec = itemRecurring[key];
+    if (rec.parentId !== parentId) { shifted[key] = rec; return; }
+    if (rec.itemIndex >= start && rec.itemIndex < start + count) return;
+    const newIndex = rec.itemIndex >= start + count ? rec.itemIndex - count : rec.itemIndex;
+    shifted[`${parentId}:${newIndex}`] = { ...rec, itemIndex: newIndex };
+  });
+  itemRecurring = shifted;
+}
+
+function insertItemRecurring(parentId, at) {
+  const shifted = {};
+  Object.keys(itemRecurring).forEach(key => {
+    const rec = itemRecurring[key];
+    if (rec.parentId !== parentId || rec.itemIndex < at) { shifted[key] = rec; return; }
+    shifted[`${parentId}:${rec.itemIndex + 1}`] = { ...rec, itemIndex: rec.itemIndex + 1 };
+  });
+  itemRecurring = shifted;
 }
 
 function resetList(listId) {
@@ -1523,7 +1672,7 @@ function renderLists() {
                 </div>
                 <div style="margin-bottom:8px;">
                   <label style="font-size:0.8em;color:var(--text-muted);">Time:</label>
-                  <input type="time" class="item-rec-time" value="${itemRec.time}" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
+                  <input type="time" class="item-rec-time" value="${escapeHtml(itemRec.time)}" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
                 </div>
                 <div style="display:flex;gap:6px;">
                   <button class="btn btn-sm btn-success" onclick="saveItemRecurring('${list.id}',${i},'list')">Save</button>
@@ -1560,12 +1709,12 @@ function renderLists() {
       </div>
       <div class="panel panel-reminder" id="reminder-panel-${list.id}">
         <div class="panel-title">🔔 Reminder</div>
-        <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}" ${rem.devices.includes(d.id)?'checked':''}>${d.name}</label>`).join('')}</div>
+        <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}" ${rem.devices.includes(d.id)?'checked':''}>${escapeHtml(d.name)}</label>`).join('')}</div>
         <div class="panel-row"><span class="panel-label">Interval:</span>
           <select class="interval-select" style="flex:1;"><option value="30m" ${rem.interval==='30m'?'selected':''}>Every 30 min</option><option value="1h" ${rem.interval==='1h'?'selected':''}>Every hour</option><option value="2h" ${rem.interval==='2h'?'selected':''}>Every 2 hours</option><option value="4h" ${rem.interval==='4h'?'selected':''}>Every 4 hours</option></select>
         </div>
         <div class="panel-row"><span class="panel-label">Active:</span>
-          <input type="time" class="start-time" value="${rem.start}" style="width:100px;"> <span style="color:var(--text-muted)">to</span> <input type="time" class="end-time" value="${rem.end}" style="width:100px;">
+          <input type="time" class="start-time" value="${escapeHtml(rem.start)}" style="width:100px;"> <span style="color:var(--text-muted)">to</span> <input type="time" class="end-time" value="${escapeHtml(rem.end)}" style="width:100px;">
         </div>
         <div class="panel-actions">
           <button class="btn btn-sm btn-purple" onclick="saveReminder('${list.id}')">Save</button>
@@ -1603,6 +1752,7 @@ function deleteTaskList(id) {
       setTimeout(() => {
         taskLists = taskLists.filter(t => t.id !== id);
         delete taskReminders[id];
+        clearItemRecurring(id);
         renderTasks();
         renderKanban();
         showToast('Task list deleted');
@@ -1610,6 +1760,7 @@ function deleteTaskList(id) {
     } else {
       taskLists = taskLists.filter(t => t.id !== id);
       delete taskReminders[id];
+      clearItemRecurring(id);
       renderTasks();
       renderKanban();
       showToast('Task list deleted');
@@ -1628,6 +1779,7 @@ function addTaskItem(taskListId, parentIndex = null) {
     let insertAt = parentIndex + 1;
     while (insertAt < taskList.items.length && taskList.items[insertAt].depth > taskList.items[parentIndex].depth) insertAt++;
     taskList.items.splice(insertAt, 0, newItem);
+    insertItemRecurring(taskListId, insertAt);
   } else taskList.items.push(newItem);
   input.value = '';
   renderTasks();
@@ -1658,6 +1810,7 @@ function deleteTaskItem(taskListId, itemIndex) {
     else break;
   }
   taskList.items.splice(itemIndex, deleteCount);
+  dropItemRecurring(taskListId, itemIndex, deleteCount);
   renderTasks();
   renderKanban();
 }
@@ -1718,7 +1871,7 @@ function renderTasks() {
           <div class="task-item depth-${Math.min(item.depth, 3)}">
             <span class="task-item-text ${item.status === 'completed' ? 'completed' : ''}">${escapeHtml(item.text)}</span>
             <select class="status-select" onchange="updateTaskStatus('${taskList.id}',${i},this.value)">
-              ${statuses.map(s => `<option value="${s.id}" ${item.status === s.id ? 'selected' : ''}>${statusLabels[s.id]}</option>`).join('')}
+              ${statuses.map(s => `<option value="${escapeHtml(s.id)}" ${item.status === s.id ? 'selected' : ''}>${escapeHtml(statusLabels[s.id])}</option>`).join('')}
             </select>
             <div class="task-item-actions">
               <div style="position:relative;display:inline-flex;">
@@ -1737,7 +1890,7 @@ function renderTasks() {
                   </div>
                   <div style="margin-bottom:8px;">
                     <label style="font-size:0.8em;color:var(--text-muted);">Time:</label>
-                    <input type="time" class="item-rec-time" value="${itemRec.time}" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
+                    <input type="time" class="item-rec-time" value="${escapeHtml(itemRec.time)}" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
                   </div>
                   <div style="display:flex;gap:6px;">
                     <button class="btn btn-sm btn-success" onclick="saveItemRecurring('${taskList.id}',${i},'task')">Save</button>
@@ -1768,12 +1921,12 @@ function renderTasks() {
       </div>
       <div class="panel panel-reminder" id="task-reminder-panel-${taskList.id}">
         <div class="panel-title">🔔 Reminder</div>
-        <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}" ${rem.devices.includes(d.id)?'checked':''}>${d.name}</label>`).join('')}</div>
+        <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}" ${rem.devices.includes(d.id)?'checked':''}>${escapeHtml(d.name)}</label>`).join('')}</div>
         <div class="panel-row"><span class="panel-label">Interval:</span>
           <select class="interval-select" style="flex:1;"><option value="30m" ${rem.interval==='30m'?'selected':''}>Every 30 min</option><option value="1h" ${rem.interval==='1h'?'selected':''}>Every hour</option><option value="2h" ${rem.interval==='2h'?'selected':''}>Every 2 hours</option><option value="4h" ${rem.interval==='4h'?'selected':''}>Every 4 hours</option></select>
         </div>
         <div class="panel-row"><span class="panel-label">Active:</span>
-          <input type="time" class="start-time" value="${rem.start}" style="width:100px;"> <span style="color:var(--text-muted)">to</span> <input type="time" class="end-time" value="${rem.end}" style="width:100px;">
+          <input type="time" class="start-time" value="${escapeHtml(rem.start)}" style="width:100px;"> <span style="color:var(--text-muted)">to</span> <input type="time" class="end-time" value="${escapeHtml(rem.end)}" style="width:100px;">
         </div>
         <div class="panel-actions">
           <button class="btn btn-sm btn-purple" onclick="saveReminder('${taskList.id}','task')">Save</button>
@@ -1821,7 +1974,7 @@ function renderKanban() {
           return `<div class="kanban-column">
             <div class="kanban-col-header" style="background:${color}33;color:${color};">
               <div class="kanban-col-dot" style="background:${color};"></div>
-              <span>${status.label}</span>
+              <span>${escapeHtml(status.label)}</span>
               <span class="kanban-col-count">${statusItems.length}</span>
             </div>
             
@@ -1848,7 +2001,7 @@ function renderKanban() {
                              ondragend="this.classList.remove('dragging')"
                              ontouchstart="handleTouchStart(event, '${taskList.id}', ${itemIndex})"
                              ontouchmove="handleTouchMove(event)"
-                             ontouchend="handleTouchEnd(event)">>
+                             ontouchend="handleTouchEnd(event)">
                   <div class="kanban-item-text">${escapeHtml(item.text)}</div>
                   ${children.length > 0 ? `
                     <div class="kanban-item-children">
@@ -2028,12 +2181,79 @@ function addKanbanItem(taskListId, statusId) {
 }
 
 function generateId() { return 'xxxx-xxxx-xxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16)); }
-function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+function escapeHtml(text) {
+  return String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
 function formatDate(isoString) { return new Date(isoString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+function isSafeUrl(url) {
+  try {
+    const parsed = new URL(url, 'https://jottick.com/');
+    return (parsed.protocol === 'http:' || parsed.protocol === 'https:') && /^https?:\/\//i.test(url.trim());
+  } catch (e) {
+    return false;
+  }
+}
 function renderMarkdown(text) {
-  return text.replace(/^### (.+)$/gm, '<h3>$1</h3>').replace(/^## (.+)$/gm, '<h2>$1</h2>').replace(/^# (.+)$/gm, '<h1>$1</h1>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>').replace(/`(.+?)`/g, '<code>$1</code>')
-    .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>').replace(/^- (.+)$/gm, '<li>$1</li>').replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>').replace(/\n/g, '<br>');
+  const tokens = [];
+  const stash = html => `\u0000${tokens.push(html) - 1}\u0000`;
+  let out = escapeHtml(text).replace(/\r\n?/g, '\n');
+  out = out.replace(/`([^`\n]+?)`/g, (m, code) => stash(`<code>${code}</code>`));
+  out = out.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
+    const raw = url.replace(/&amp;/g, '&');
+    if (!isSafeUrl(raw)) return label;
+    return stash(`<a href="${escapeHtml(raw)}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  });
+  out = out.replace(/^### (.+)$/gm, '<h3>$1</h3>').replace(/^## (.+)$/gm, '<h2>$1</h2>').replace(/^# (.+)$/gm, '<h1>$1</h1>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>').replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/(?:^<li>.*<\/li>$\n?)+/gm, m => `<ul>${m.replace(/\n/g, '')}</ul>`)
+    .replace(/(<\/h[1-3]>|<\/blockquote>|<\/ul>)\n/g, '$1')
+    .replace(/\n/g, '<br>');
+  return out.replace(/\u0000(\d+)\u0000/g, (m, i) => tokens[Number(i)]);
+}
+const SAFE_TAGS = new Set(['a','b','strong','i','em','u','s','strike','del','ins','mark','small','sub','sup','br','p','div','span','h1','h2','h3','h4','h5','h6','ul','ol','li','blockquote','pre','code','hr','table','thead','tbody','tfoot','tr','th','td','img','font','center']);
+const DROP_TAGS = new Set(['script','style','iframe','frame','frameset','object','embed','applet','noscript','template','link','meta','base','form','input','button','select','textarea','option','svg','math','video','audio','source','track','canvas','dialog']);
+const SAFE_ATTRS = new Set(['href','src','alt','title','target','colspan','rowspan','align','width','height','color','style']);
+function sanitizeStyle(value) {
+  return /expression|url\s*\(|javascript:|@import|behavior|position\s*:/i.test(value) ? '' : value;
+}
+function sanitizeHtml(html) {
+  const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+  const clean = node => {
+    Array.from(node.childNodes).forEach(child => {
+      if (child.nodeType === Node.COMMENT_NODE) { child.remove(); return; }
+      if (child.nodeType !== Node.ELEMENT_NODE) return;
+      const tag = child.tagName.toLowerCase();
+      if (DROP_TAGS.has(tag)) { child.remove(); return; }
+      if (!SAFE_TAGS.has(tag)) {
+        clean(child);
+        child.replaceWith(...Array.from(child.childNodes));
+        return;
+      }
+      Array.from(child.attributes).forEach(attr => {
+        const name = attr.name.toLowerCase();
+        if (!SAFE_ATTRS.has(name)) { child.removeAttribute(attr.name); return; }
+        if (name === 'href' && !isSafeUrl(attr.value)) child.removeAttribute(attr.name);
+        if (name === 'src' && !(isSafeUrl(attr.value) || isSafeImageData(attr.value))) child.removeAttribute(attr.name);
+        if (name === 'style') {
+          const style = sanitizeStyle(attr.value);
+          if (style) child.setAttribute('style', style); else child.removeAttribute('style');
+        }
+      });
+      if (tag === 'a' && child.hasAttribute('href')) {
+        child.setAttribute('target', '_blank');
+        child.setAttribute('rel', 'noopener noreferrer');
+      }
+      clean(child);
+    });
+  };
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+function openNoteImage(noteId, index) {
+  const note = notes.find(n => n.id === noteId);
+  const img = note && note.images[index];
+  if (img && isSafeImageData(img.data)) openImageModal(img.data);
 }
 function openImageModal(src) { document.getElementById('modal-image').src = src; document.getElementById('image-modal').classList.add('show'); }
 function closeImageModal() { document.getElementById('image-modal').classList.remove('show'); }
@@ -2044,7 +2264,7 @@ function generateCalendarEvents() {
   const today = formatDateISO(new Date());
   
   notes.forEach(note => {
-    calendarEvents.push({ date: note.created.split('T')[0], title: note.title, type: 'note-created', color: eventColors['note-created'] });
+    calendarEvents.push({ date: formatDateISO(new Date(note.created)), title: note.title, type: 'note-created', color: eventColors['note-created'] });
   });
   
   lists.forEach(list => {
@@ -2067,10 +2287,11 @@ function generateCalendarEvents() {
     });
   });
   
-  const now = new Date();
+  const viewYear = currentDate.getFullYear();
+  const viewMonth = currentDate.getMonth();
   calendarEvents.push(
-    { date: formatDateISO(new Date(now.getFullYear(), now.getMonth(), 15)), title: 'Team Meeting', type: 'imported', color: eventColors['imported'] },
-    { date: formatDateISO(new Date(now.getFullYear(), now.getMonth(), 22)), title: 'Doctor Appointment', type: 'imported', color: eventColors['imported'] }
+    { date: formatDateISO(new Date(viewYear, viewMonth, 15)), title: 'Team Meeting', type: 'imported', color: eventColors['imported'] },
+    { date: formatDateISO(new Date(viewYear, viewMonth, 22)), title: 'Doctor Appointment', type: 'imported', color: eventColors['imported'] }
   );
 }
 
@@ -2108,7 +2329,7 @@ function renderCalendar() {
     html += `<div class="calendar-day ${isToday ? 'today' : ''} ${dayEvents.length ? 'has-events' : ''}">
       <span class="day-number">${day}</span>
       <div class="day-events">
-        ${dayEvents.slice(0, 3).map(e => `<div class="day-event" style="background:${e.color};color:#fff;">${escapeHtml(e.title)}</div>`).join('')}
+        ${dayEvents.slice(0, 3).map(e => `<div class="day-event" style="background:${escapeHtml(e.color)};color:#fff;">${escapeHtml(e.title)}</div>`).join('')}
         ${dayEvents.length > 3 ? `<div class="day-more">+${dayEvents.length - 3} more</div>` : ''}
       </div>
     </div>`;
@@ -2138,7 +2359,7 @@ function renderUpcomingEvents() {
   
   container.innerHTML = upcoming.map(e => `
     <div class="upcoming-event">
-      <div class="upcoming-event-dot" style="background:${e.color}"></div>
+      <div class="upcoming-event-dot" style="background:${escapeHtml(e.color)}"></div>
       <div class="upcoming-event-content">
         <div class="upcoming-event-title">${escapeHtml(e.title)}</div>
         <div class="upcoming-event-time">${formatEventDate(e.date)}</div>
@@ -2201,7 +2422,7 @@ function updateColor(key, value) {
 }
 
 function changeMonth(delta) {
-  currentDate.setMonth(currentDate.getMonth() + delta);
+  currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
   renderCalendar();
 }
 
@@ -2214,6 +2435,7 @@ function importIcal() {
   const url = document.getElementById('ical-url').value.trim();
   const name = document.getElementById('ical-name').value.trim() || 'Imported Calendar';
   if (!url) { showToast('Please enter a calendar URL'); return; }
+  if (!isSafeUrl(url) && !/^webcals?:\/\/[^\s]+$/i.test(url)) { showToast('Please enter a valid http, https or webcal URL'); return; }
   icalSources.push({ name, url, status: 'synced' });
   document.getElementById('ical-url').value = '';
   document.getElementById('ical-name').value = '';
@@ -2233,7 +2455,7 @@ function toggleCalendarSettings() {
 }
 
 function formatDateISO(date) {
-  return date.toISOString().split('T')[0];
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
 function formatEventDate(dateStr) {
@@ -2276,9 +2498,9 @@ function renderLeaderboard() {
     return `
       <div class="leaderboard-item">
         <div class="leaderboard-rank ${rankClass}">${i + 1}</div>
-        <div class="leaderboard-avatar">${user.name.charAt(0)}</div>
+        <div class="leaderboard-avatar">${escapeHtml(Array.from(user.name)[0] || '')}</div>
         <div class="leaderboard-info">
-          <div class="leaderboard-name">${user.name}</div>
+          <div class="leaderboard-name">${escapeHtml(user.name)}</div>
           <div class="leaderboard-lifetime">${user.lifetime_points} lifetime pts</div>
         </div>
         <div class="leaderboard-achievements">${achievements}</div>
@@ -2298,10 +2520,10 @@ function renderPrizes() {
     <div class="prize-item">
       <div class="prize-icon">🎁</div>
       <div class="prize-info">
-        <div class="prize-name">${prize.name}</div>
-        <div class="prize-desc">${prize.description || ''}</div>
+        <div class="prize-name">${escapeHtml(prize.name)}</div>
+        <div class="prize-desc">${escapeHtml(prize.description || '')}</div>
       </div>
-      <div class="prize-cost">⭐ ${prize.cost}</div>
+      <div class="prize-cost">⭐ ${escapeHtml(prize.cost)}</div>
       <button class="btn btn-sm btn-danger" onclick="deletePrize('${prize.id}')">×</button>
     </div>
   `).join('');
@@ -2317,8 +2539,8 @@ function renderAchievements() {
     <div class="achievement-item">
       <div class="achievement-icon">🏆</div>
       <div class="achievement-info">
-        <div class="achievement-name">${ach.name}</div>
-        <div class="achievement-desc">${ach.description || ''}</div>
+        <div class="achievement-name">${escapeHtml(ach.name)}</div>
+        <div class="achievement-desc">${escapeHtml(ach.description || '')}</div>
         <div class="achievement-threshold">${ach.points_threshold > 0 ? 'Auto @ ' + ach.points_threshold + ' pts' : 'Manual award'}</div>
       </div>
       <button class="btn btn-sm btn-danger" onclick="deleteAchievement('${ach.id}')">×</button>
@@ -2337,8 +2559,8 @@ function renderPointsHistory() {
     return `
       <div class="history-item">
         <span class="history-amount ${h.amount >= 0 ? 'positive' : 'negative'}">${h.amount >= 0 ? '+' : ''}${h.amount}</span>
-        <span>${h.user_name}</span>
-        <span class="history-reason">${h.reason || ''}</span>
+        <span>${escapeHtml(h.user_name)}</span>
+        <span class="history-reason">${escapeHtml(h.reason || '')}</span>
         <span class="history-time">${timeAgo}</span>
       </div>
     `;
@@ -2354,9 +2576,9 @@ function renderUsersList() {
   }
   container.innerHTML = users.map(([id, user]) => `
     <div class="user-item">
-      <div class="leaderboard-avatar">${user.name.charAt(0)}</div>
+      <div class="leaderboard-avatar">${escapeHtml(Array.from(user.name)[0] || '')}</div>
       <div class="user-info">
-        <div class="user-name">${user.name}</div>
+        <div class="user-name">${escapeHtml(user.name)}</div>
       </div>
       <div class="user-points">⭐ ${user.points}</div>
       <button class="btn btn-sm btn-danger" onclick="deletePointsUser('${id}')">×</button>
@@ -2366,8 +2588,10 @@ function renderUsersList() {
 
 function updateUserSelect() {
   const select = document.getElementById('action-user');
+  const selected = select.value;
   select.innerHTML = '<option value="">Select user...</option>' +
-    Object.entries(pointsUsers).map(([id, user]) => `<option value="${id}">${user.name}</option>`).join('');
+    Object.entries(pointsUsers).map(([id, user]) => `<option value="${escapeHtml(id)}">${escapeHtml(user.name)}</option>`).join('');
+  if (selected && pointsUsers[selected]) select.value = selected;
 }
 
 function getTimeAgo(date) {
@@ -2518,6 +2742,68 @@ function checkAutoAchievements(userId) {
     }
   });
 }
+let assistUserDevices = {};
+let assistAliases = [];
+
+function selectedOptionText(select) {
+  return select.selectedIndex >= 0 ? select.options[select.selectedIndex].text : '';
+}
+
+function setAssistStatus(message) {
+  document.getElementById('assist-status').textContent = message;
+}
+
+function saveUserDevice() {
+  const userSelect = document.getElementById('user-select');
+  const deviceSelect = document.getElementById('user-device-select');
+  if (!userSelect.value) { showToast('Select your Home Assistant user'); return; }
+  if (!deviceSelect.value) { showToast('Select a device'); return; }
+  assistUserDevices[userSelect.value] = { user: selectedOptionText(userSelect), device: deviceSelect.value, deviceName: selectedOptionText(deviceSelect) };
+  userSelect.value = '';
+  deviceSelect.value = '';
+  renderAssist();
+  setAssistStatus('Device saved. "Remind me" will now go to that device.');
+  showToast('Device saved!');
+}
+
+function removeUserDevice(userId) {
+  delete assistUserDevices[userId];
+  renderAssist();
+}
+
+function saveAlias() {
+  const namesInput = document.getElementById('alias-names');
+  const deviceSelect = document.getElementById('alias-device-select');
+  const names = namesInput.value.split(',').map(n => n.trim().toLowerCase()).filter(Boolean);
+  if (names.length === 0) { showToast('Enter at least one name'); return; }
+  if (!deviceSelect.value) { showToast('Select a device'); return; }
+  assistAliases = assistAliases.filter(a => !names.some(n => a.names.includes(n)));
+  assistAliases.push({ id: generateId(), names, device: deviceSelect.value, deviceName: selectedOptionText(deviceSelect) });
+  namesInput.value = '';
+  deviceSelect.value = '';
+  renderAssist();
+  setAssistStatus(`Alias saved. Try "Remind ${names[0]} to take out the trash".`);
+  showToast('Alias saved!');
+}
+
+function removeAlias(id) {
+  assistAliases = assistAliases.filter(a => a.id !== id);
+  renderAssist();
+}
+
+function renderAssist() {
+  const devicesList = document.getElementById('user-devices-list');
+  const deviceEntries = Object.entries(assistUserDevices);
+  devicesList.innerHTML = deviceEntries.length === 0 ? '<div class="assist-empty">No devices saved yet</div>' : deviceEntries.map(([userId, entry]) => `
+    <div class="assist-item"><span>${escapeHtml(entry.user)}: ${escapeHtml(entry.deviceName)}</span><button class="del" onclick="removeUserDevice('${escapeHtml(userId)}')">Remove</button></div>
+  `).join('');
+  const aliasesList = document.getElementById('aliases-list');
+  aliasesList.innerHTML = assistAliases.length === 0 ? '<div class="assist-empty">No aliases saved yet</div>' : assistAliases.map(alias => `
+    <div class="assist-item"><span>${escapeHtml(alias.names.join(', '))}: ${escapeHtml(alias.deviceName)}</span><button class="del" onclick="removeAlias('${escapeHtml(alias.id)}')">Remove</button></div>
+  `).join('');
+  document.getElementById('pending-reminders').innerHTML = '<div class="assist-empty">No pending Assist reminders</div>';
+}
+
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeImageModal(); });
 </script>
 
