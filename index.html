@@ -144,7 +144,8 @@
     .form-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 14px; color: var(--text-primary); }
     .form-row { display: flex; gap: 12px; margin-bottom: 12px; }
     .form-row:last-child { margin-bottom: 0; }
-    input[type="text"], input[type="password"], input[type="datetime-local"], input[type="time"], textarea, select {
+    input[type="text"], input[type="password"], input[type="datetime-local"], input[type="time"], input[type="date"], input[type="number"], input[type="url"], textarea, select {
+      color-scheme: dark;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -167,6 +168,7 @@
     .btn-danger { background: var(--error); color: white; }
     .btn-danger:hover { background: #ef4444; }
     .btn-success { background: var(--success); color: #000; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
     .btn-purple { background: var(--purple); color: #000; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
     .btn-icon { padding: 6px; background: var(--bg-elevated); color: var(--text-secondary); }
@@ -540,22 +542,71 @@
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
     .note-content a { color: var(--accent); }
-    .whats-new { background: var(--bg-card); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); margin-bottom: 24px; }
-    .whats-new summary { list-style: none; cursor: pointer; padding: 14px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .whats-new summary::-webkit-details-marker { display: none; }
-    .whats-new-tag { background: var(--accent-muted); color: var(--accent); padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
-    .whats-new-title { font-size: 0.95rem; font-weight: 600; }
-    .whats-new-lead { font-size: 0.85rem; color: var(--text-secondary); flex: 1; min-width: 200px; }
-    .whats-new-toggle { font-size: 0.8rem; color: var(--accent); }
-    .whats-new-toggle::after { content: 'Show details ▾'; }
-    .whats-new[open] .whats-new-toggle::after { content: 'Hide details ▴'; }
-    .whats-new-body { padding: 0 20px 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; }
-    .whats-new-group { background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 12px 14px; }
-    .whats-new-group h4 { font-size: 0.85rem; margin-bottom: 6px; color: var(--text-primary); }
-    .whats-new-group ul { padding-left: 1.1em; font-size: 0.8rem; color: var(--text-secondary); line-height: 1.55; }
-    .whats-new-group li { margin-bottom: 3px; }
-    .whats-new-footer { grid-column: 1 / -1; font-size: 0.8rem; color: var(--text-muted); }
-    .whats-new-footer a { color: var(--accent); }
+    .tab-split { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+    .tab-split .mini-cal { margin-top: 0; }
+    .tab-split .notes-grid, .tab-split .lists-container, .tab-split #tasks-container { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); }
+    .mini-cal-nav button, .mini-cal-link { font-family: inherit; }
+    .mini-cal-link { width: 100%; background: none; border: none; }
+    .list-item, .task-item { flex-wrap: wrap; }
+    .list-item .item-text, .task-item .task-item-text { min-width: 110px; overflow-wrap: anywhere; }
+    .chip { font-family: inherit; font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 10px; border: 1px solid transparent; white-space: nowrap; cursor: pointer; }
+    .chip-bounty { background: rgba(251, 191, 36, 0.18); color: var(--warning); }
+    .chip-assigned { background: var(--accent-muted); color: var(--accent); }
+    .chip-claimed { background: var(--success-muted); color: var(--success); cursor: default; }
+    .chip-due { background: #047857; color: #fff; }
+    .chip-overdue { background: #b91c1c; color: #fff; }
+    .chip-empty { background: var(--bg-card); border-color: var(--border); color: var(--text-secondary); }
+    .chip-recurring { background: var(--success); color: #000; }
+    #popover { position: absolute; z-index: 95; display: none; width: 250px; max-width: calc(100vw - 16px); background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; box-shadow: 0 8px 28px rgba(0,0,0,0.5); font-size: 0.85rem; }
+    #popover.show { display: block; }
+    .pop-title { font-weight: 600; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .pop-stack { display: flex; flex-direction: column; gap: 8px; }
+    .pop-row { display: flex; gap: 8px; align-items: center; }
+    .pop-row > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .pop-event { display: flex; gap: 8px; align-items: center; width: 100%; text-align: left; background: var(--bg-elevated); color: var(--text-primary); border: none; border-radius: 6px; padding: 8px; font-family: inherit; font-size: 0.8rem; cursor: pointer; }
+    .pop-event:hover { background: var(--border); }
+    .rec-fields { display: flex; flex-direction: column; gap: 8px; }
+    .rec-fields [hidden] { display: none; }
+    .rec-days-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rec-time-row { display: flex; gap: 6px; }
+    .item-extra { display: flex; gap: 8px; align-items: center; flex-basis: 100%; font-size: 0.8rem; color: var(--text-secondary); }
+    .item-extra input[type="number"] { flex: 0 0 76px; min-width: 0; width: 76px; padding: 6px 8px; font-size: 0.8rem; }
+    .item-extra select { flex: 1; min-width: 0; padding: 6px 8px; font-size: 0.8rem; }
+    .add-item-form { flex-wrap: wrap; }
+    .add-item-form input[type="text"] { min-width: 140px; }
+    .note-edit { display: flex; flex-direction: column; gap: 10px; }
+    .panel-columns { background: var(--accent-muted); border: 1px solid rgba(3, 169, 244, 0.3); }
+    .panel-columns .panel-title { color: var(--accent); }
+    .column-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+    .column-row input[type="text"] { flex: 1; min-width: 0; padding: 6px 8px; }
+    .column-row input[type="color"] { flex: 0 0 34px; width: 34px; height: 30px; padding: 0; border: none; background: none; cursor: pointer; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; font-size: 0.85rem; color: var(--text-secondary); }
+    .setting-row input[type="checkbox"], .color-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .setting-row select { width: auto; padding: 6px 10px; }
+    .calendar-settings { background: var(--bg-elevated); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 16px; }
+    .calendar-settings .color-settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 24px; }
+    .color-controls { display: flex; align-items: center; gap: 8px; }
+    .demo-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 8px; }
+    .download-link { display: inline-block; margin-top: 10px; font-size: 0.85rem; color: var(--accent); overflow-wrap: anywhere; }
+    .prize-item, .achievement-item, .user-item { flex-wrap: wrap; }
+    .prize-info, .achievement-info, .user-info { min-width: 110px; }
+    .row-actions { display: flex; gap: 6px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .stat-tile { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
+    .stat-value { font-size: 1.8rem; font-weight: 700; }
+    .stat-label { font-size: 0.85rem; color: var(--text-secondary); }
+    .stat-bar { height: 8px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; margin: 6px 0 14px; }
+    .stat-bar div { height: 100%; background: var(--accent); }
+    .card-flash { border-color: var(--accent) !important; box-shadow: 0 0 0 3px var(--accent-muted); }
+    button:focus-visible, .calendar-day:focus-visible, .mini-cal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .task-item-actions, .item-delete { opacity: 1; }
+    .list-item, .task-item { gap: 6px; }
+    .item-delete, .task-item-actions .btn { padding: 2px 8px; }
+    .users-list .user-name { opacity: 1; }
+    .calendar-container > * { min-width: 0; }
+    .calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    @media (max-width: 1100px) { .tab-split { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 768px) { .item-extra { flex-basis: auto; } .calendar-month-title { min-width: 0; flex: 1; font-size: 1.05rem; } .calendar-main { padding: 14px; } .tabs .tab { flex-shrink: 0; } }
   </style>
 </head>
 <body>
@@ -577,6 +628,7 @@
     <a href="#" class="mobile-nav-item" data-tab="kanban" onclick="event.preventDefault();switchTabMobile('kanban')">📊 Kanban</a>
     <a href="#" class="mobile-nav-item" data-tab="calendar" onclick="event.preventDefault();switchTabMobile('calendar')">📅 Calendar</a>
     <a href="#" class="mobile-nav-item" data-tab="points" onclick="event.preventDefault();switchTabMobile('points')">⭐ Points</a>
+    <a href="#" class="mobile-nav-item" data-tab="stats" onclick="event.preventDefault();switchTabMobile('stats')">📈 Stats</a>
     <div class="mobile-nav-divider"></div>
     <div class="mobile-nav-section">Links</div>
     <a href="https://github.com/gelatinescreams/JotTick" target="_blank" class="mobile-nav-item">⭐ GitHub Repository</a>
@@ -647,91 +699,13 @@
       <button class="tab" data-tab="kanban"><span class="tab-icon">📊</span>Kanban</button>
       <button class="tab" data-tab="calendar"><span class="tab-icon">📅</span>Calendar</button>
       <button class="tab" data-tab="points"><span class="tab-icon">⭐</span>Points</button>
+      <button class="tab" data-tab="stats"><span class="tab-icon">📈</span>Stats</button>
     </div>
   </div>
 
   <main class="main">
-    <details class="whats-new" id="whats-new">
-      <summary>
-        <span class="whats-new-tag">New</span>
-        <span class="whats-new-title">What's new in 1.6.0</span>
-        <span class="whats-new-lead">Big security update. Please upgrade. Plus optional AI assistant support, more Assist and a whole lot of bug squashing.</span>
-        <span class="whats-new-toggle"></span>
-      </summary>
-      <div class="whats-new-body">
-        <div class="whats-new-group">
-          <h4>Big security update. Please upgrade</h4>
-          <ul>
-            <li>Locked down image uploads and file paths so nothing can be written or copied where it should not be; thanks <a href="https://github.com/sparke17" target="_blank" rel="noopener noreferrer">@sparke17</a></li>
-            <li>Everything you type is now escaped on the dashboard. Titles, items, names, prizes and imported events can no longer run scripts</li>
-            <li>HTML notes now live in a sandbox and markdown links only allow http and https</li>
-            <li>iCal imports are cleaned up, size capped, and one nasty repeat rule can no longer freeze Home Assistant; thanks <a href="https://github.com/howiea" target="_blank" rel="noopener noreferrer">@howiea</a></li>
-            <li>Calendar exports are private now. Export, click the download link, done. Old public exports get removed</li>
-            <li>Sensitive services (iCal import, file import, points admin stuff) now need a Home Assistant admin or a linked points admin</li>
-          </ul>
-        </div>
-        <div class="whats-new-group">
-          <h4>Optional AI assistant support</h4>
-          <ul>
-            <li>If you use an AI conversation agent in Home Assistant (OpenAI, Google Gemini, Ollama, Anthropic, etc), new scripts let it read JotTick, add list items, check items off, add tasks, move tasks, and create lists, task lists and notes</li>
-            <li>Expose the jottick_ai scripts to Assist and "Make a camping list and add a tent"</li>
-            <li>Not using an AI agent? Nothing changes for you</li>
-          </ul>
-        </div>
-        <div class="whats-new-group">
-          <h4>More Assist</h4>
-          <ul>
-            <li>Added the task commands that were in the docs but never actually worked (oops). "Set fix bug to in progress on project", "Complete call client in work tasks"</li>
-            <li>Now tells you when a list is not found instead of pretending it worked (good old double check)</li>
-          </ul>
-        </div>
-        <div class="whats-new-group">
-          <h4>Bug squashing</h4>
-          <ul>
-            <li>Deleted notes, lists and tasks no longer leave ghost "unavailable" entities behind. Old ones get cleaned up on restart</li>
-            <li>Deleting a list or task also removes its recurring resets and reminders. One stale reset can no longer stop the rest</li>
-            <li>Quarterly (last day) resets now fire at the end of the actual quarter</li>
-            <li>Editing items, due dates and images shows up right away</li>
-            <li>Calendar popup works again, the calendar follows the month you are looking at, and every recurring type shows up</li>
-            <li>Times and dates use your Home Assistant time zone (no more surprise UTC)</li>
-            <li>Imported overnight and multi day events end on the right day, and big feeds no longer get cut off</li>
-            <li>Stats tiles show numbers again</li>
-            <li>User Achievements card, Leaderboard and History toggles, and Allow self claim actually do something now!</li>
-            <li>Clear buttons really clear the data and added extra precaution</li>
-            <li>Refresh Notifiers, quick action names and the iCal import boxes all fixed</li>
-          </ul>
-        </div>
-        <div class="whats-new-group">
-          <h4>Faster</h4>
-          <ul>
-            <li>No more polling every 30 seconds, saves are batched, and the dashboard only watches JotTick</li>
-            <li>Big attributes are kept out of your recorder database</li>
-          </ul>
-        </div>
-        <div class="whats-new-group">
-          <h4>Little things</h4>
-          <ul>
-            <li>Press Enter to add list items and tasks</li>
-            <li>New column colors are not black anymore</li>
-            <li>Points, prizes and achievements services now show up properly in Developer Tools</li>
-          </ul>
-        </div>
-        <div class="whats-new-group">
-          <h4>Upgrade Information</h4>
-          <ul>
-            <li>Core plugin files changed in 1.6.0, replace them all</li>
-            <li>Replace all scripts, automations, inputs, intent_script.yaml and custom_sentences if you use this method</li>
-            <li>(Recommended Method) Replace packages/jottick.yaml if using packages</li>
-            <li>Replace your dashboard with the new jottick_dashboard.yaml</li>
-            <li>Using an AI conversation agent? Turn on "Prefer handling commands locally" in your voice assistant and expose the jottick_ai scripts to Assist</li>
-            <li>Using the old public calendar export link? Hit Export on the calendar tab for a new private one</li>
-          </ul>
-        </div>
-        <div class="whats-new-footer">+ More in the <a href="https://github.com/gelatinescreams/JotTick/blob/main/changelog.md" target="_blank" rel="noopener noreferrer">changelog</a></div>
-      </div>
-    </details>
-
     <div class="tab-content active" id="notes-tab">
+      <div class="tab-split"><div>
       <div class="create-form">
         <div class="form-title">Create New Note</div>
         <div class="form-row"><input type="text" id="note-title" placeholder="Note title..."></div>
@@ -795,9 +769,11 @@
   
   <div class="assist-status" id="assist-status"></div>
 </div>
+      </div><div class="mini-cal" id="mini-cal-notes"></div></div>
     </div>
 
     <div class="tab-content" id="lists-tab">
+      <div class="tab-split"><div>
       <div class="create-form">
         <div class="form-title">Create New Checklist</div>
         <div class="form-row">
@@ -812,9 +788,11 @@
         </div>
       </div>
       <div class="lists-container" id="lists-container"></div>
+      </div><div class="mini-cal" id="mini-cal-lists"></div></div>
     </div>
 
     <div class="tab-content" id="tasks-tab">
+      <div class="tab-split"><div>
       <div class="create-form">
         <div class="form-title">Create New Task List</div>
         <div class="form-row">
@@ -829,6 +807,7 @@
         </div>
       </div>
       <div id="tasks-container"></div>
+      </div><div class="mini-cal" id="mini-cal-tasks"></div></div>
     </div>
 
     <div class="tab-content" id="kanban-tab">
@@ -848,6 +827,12 @@
               <button class="btn btn-sm btn-secondary" onclick="goToToday()" style="margin-left:8px;">Today</button>
             </div>
             <button class="btn btn-sm btn-secondary" onclick="toggleCalendarSettings()">⚙️ Settings</button>
+          </div>
+          <div class="calendar-settings" id="calendar-settings" hidden>
+            <div class="setting-row"><label for="week-start">Start week on</label>
+              <select id="week-start" onchange="setWeekStart(this.value)"><option value="0">Sunday</option><option value="1">Monday</option></select>
+            </div>
+            <div class="color-settings" id="color-settings"></div>
           </div>
           <div class="calendar-grid" id="calendar-grid"></div>
         </div>
@@ -869,12 +854,18 @@
               <input type="text" id="ical-name" placeholder="Work Calendar">
             </div>
             <button class="btn btn-sm" onclick="importIcal()" style="width:100%;">Import Calendar</button>
+            <div class="demo-note">The demo adds sample events. The real dashboard syncs your calendar.</div>
             <div class="ical-sources" id="ical-sources"></div>
           </div>
           
           <div class="calendar-panel">
-            <div class="calendar-panel-title">🎨 Event Colors</div>
-            <div class="color-settings" id="color-settings"></div>
+            <div class="calendar-panel-title">📤 iCal Export</div>
+            <div class="ical-input-group">
+              <label for="export-name">Filename (without .ics)</label>
+              <input type="text" id="export-name" value="jottick">
+            </div>
+            <button class="btn btn-sm" onclick="exportIcal()" style="width:100%;">Export</button>
+            <div id="export-result"></div>
           </div>
         </div>
       </div>
@@ -898,6 +889,7 @@
             <div class="add-prize-form" id="add-prize-form" style="display:none;">
               <input type="text" id="prize-name" placeholder="Prize name">
               <input type="number" id="prize-cost" placeholder="Cost in points" min="1" value="100">
+              <input type="number" id="prize-quantity" placeholder="Quantity (empty = unlimited)" min="1" title="Leave empty for unlimited">
               <textarea id="prize-desc" placeholder="Description (optional)"></textarea>
               <button class="btn btn-sm" onclick="addPrize()">Create Prize</button>
             </div>
@@ -954,8 +946,19 @@
               </div>
             </div>
           </div>
+
+          <div class="points-card">
+            <div class="points-card-header">
+              <h3>⚙️ Settings</h3>
+            </div>
+            <div id="points-settings"></div>
+          </div>
         </div>
       </div>
+    </div>
+
+    <div class="tab-content" id="stats-tab">
+      <div id="stats-container"></div>
     </div>
   </main>
 </div>
@@ -965,7 +968,9 @@
   <img src="" alt="" class="modal-image" id="modal-image" onclick="event.stopPropagation()">
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="popover"></div>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 let notes = [];
@@ -986,21 +991,30 @@ let voiceCountdownInterval = null;
 let currentDate = new Date();
 let calendarEvents = [];
 let icalSources = [];
-let eventColors = {
-  'note-created': '#3b82f6',
-  'note-edited': '#f59e0b',
-  'list-due': '#10b981',
-  'task-due': '#F9E900',
-  'task-overdue': '#ef4444',
-  'imported': '#A855F7'
-};
+let calendarWeekStart = 0;
+const eventTypes = [
+  { key: 'note-created', label: 'Note Created', color: '#3b82f6', show: true },
+  { key: 'note-edited', label: 'Note Edited', color: '#f59e0b', show: true },
+  { key: 'note-reminder', label: 'Note Reminder', color: '#ec4899', show: true },
+  { key: 'list-created', label: 'List Created', color: '#14b8a6', show: true },
+  { key: 'list-due', label: 'List Due', color: '#10b981', show: true },
+  { key: 'task-created', label: 'Task Created', color: '#6366f1', show: true },
+  { key: 'task-due', label: 'Task Due', color: '#F9E900', show: true },
+  { key: 'task-overdue', label: 'Overdue', color: '#ef4444', show: true },
+  { key: 'completed', label: 'Completed', color: '#6b7280', show: false },
+  { key: 'imported', label: 'Imported', color: '#A855F7', show: true }
+];
+let editingNoteId = null;
+let noteDraft = null;
+const openColumnPanels = new Set();
+let exportUrl = null;
 
-// Points System Data
 let pointsUsers = {};
 let pointsPrizes = [];
 let pointsAchievements = [];
 let pointsHistory = [];
 let userAchievements = {};
+const pointsSettings = { enabled: true, lists: true, tasks: true, selfClaim: true, leaderboard: true, history: true };
 
 function toggleMobileMenu() {
   document.getElementById('mobile-menu').classList.toggle('show');
@@ -1010,10 +1024,13 @@ function toggleMobileMenu() {
 
 function switchTabMobile(tabName) {
   toggleMobileMenu();
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-  document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
-  document.getElementById(tabName + '-tab').classList.add('active');
+  showTab(tabName);
+}
+
+function showTab(tabName) {
+  closePop();
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === `${tabName}-tab`));
   document.querySelectorAll('.mobile-nav-item[data-tab]').forEach(item => {
     item.classList.toggle('active', item.dataset.tab === tabName);
   });
@@ -1027,17 +1044,14 @@ const devices = [
   { id: 'mobile_app_kids', name: "Kids' Tablet" }
 ];
 
-const timePresets = [
-  { value: '06:00', label: '6:00 AM' },
-  { value: '08:00', label: '8:00 AM' },
-  { value: '09:00', label: '9:00 AM' },
-  { value: '12:00', label: '12:00 PM' },
-  { value: '18:00', label: '6:00 PM' },
-  { value: '21:00', label: '9:00 PM' },
-  { value: '06:00,18:00', label: '6 AM & 6 PM' },
-  { value: '08:00,20:00', label: '8 AM & 8 PM' },
-  { value: '06:00,12:00,18:00', label: '6 AM, 12 PM, 6 PM' }
+const recurringOptions = [
+  ['every_day', 'Every day'], ['weekdays', 'Weekdays'], ['weekends', 'Weekends'],
+  ['monthly', 'Monthly'], ['monthly_last', 'Monthly (last day)'],
+  ['quarterly', 'Quarterly'], ['quarterly_last', 'Quarterly (last day)'],
+  ['yearly', 'Yearly'], ['specific', 'Specific days...']
 ];
+const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 document.addEventListener('DOMContentLoaded', () => {
   initTabs();
@@ -1051,18 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initTabs() {
-  document.querySelectorAll('.tab').forEach(tab => {
-    tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      tab.classList.add('active');
-      document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
-      document.querySelectorAll('.mobile-nav-item[data-tab]').forEach(item => {
-        item.classList.toggle('active', item.dataset.tab === tab.dataset.tab);
-      });
-      if (tab.dataset.tab === 'calendar') renderCalendar();
-    });
-  });
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showTab(tab.dataset.tab)));
 }
 
 function initFormatToggle() {
@@ -1201,21 +1204,27 @@ function loadSampleData() {
     { devices: ['mobile_app_phone'], time: new Date(Date.now() + 3600000).toISOString(), id: generateId() }
   ];
 
+  const uid1 = generateId();
+  const uid2 = generateId();
+  const uid3 = generateId();
+  const dayOffset = days => { const d = new Date(); d.setDate(d.getDate() + days); return d; };
+  const due = days => formatDateISO(dayOffset(days));
+
   const listId1 = generateId();
   const listId2 = generateId();
   
   lists = [
-    { id: listId1, title: 'Grocery List', items: [{ text: 'Milk', completed: true }, { text: 'Eggs', completed: true }, { text: 'Bread', completed: false }, { text: 'Coffee', completed: false }] },
-    { id: listId2, title: 'Daily Routine', items: [{ text: 'Morning workout', completed: true }, { text: 'Check emails', completed: false }, { text: 'Team standup', completed: false }] }
+    { id: listId1, title: 'Grocery List', created: dayOffset(-3).toISOString(), items: [{ text: 'Milk', completed: true, points: 5, claimedBy: uid2 }, { text: 'Eggs', completed: true }, { text: 'Bread', completed: false, points: 10, dueDate: due(1) }, { text: 'Coffee', completed: false, dueDate: due(3), dueTime: '17:00' }] },
+    { id: listId2, title: 'Daily Routine', created: dayOffset(-6).toISOString(), items: [{ text: 'Make the bed', completed: true, points: 10, assignedTo: uid2, claimedBy: uid2 }, { text: 'Pack school lunch', completed: false, points: 15, assignedTo: uid1 }, { text: 'Feed the cat', completed: false, points: 5, assignedTo: uid3 }] }
   ];
   
-  listRecurring[listId2] = { days: ['mon','tue','wed','thu','fri'], times: '06:00' };
+  listRecurring[listId2] = { days: 'weekdays', times: ['06:00'] };
   listReminders[listId1] = { devices: ['mobile_app_phone'], interval: '4h', start: '09:00', end: '21:00' };
 
   const taskId1 = generateId();
   const taskId2 = generateId();
   taskLists = [
-    { id: taskId1, title: 'Home Assistant Project', statuses: [
+    { id: taskId1, title: 'Home Assistant Project', created: dayOffset(-8).toISOString(), statuses: [
       { id: 'todo', label: 'To Do', color: '#6b7280', order: 0 },
       { id: 'in_progress', label: 'In Progress', color: '#3b82f6', order: 1 },
       { id: 'completed', label: 'Completed', color: '#10b981', order: 2 }
@@ -1224,25 +1233,21 @@ function loadSampleData() {
       { id: generateId(), text: 'Configure automations', status: 'in_progress', depth: 0 },
       { id: generateId(), text: 'Set up recurring resets', status: 'todo', depth: 1 },
       { id: generateId(), text: 'Configure reminders', status: 'todo', depth: 1 },
-      { id: generateId(), text: 'Create dashboard', status: 'todo', depth: 0 }
+      { id: generateId(), text: 'Create dashboard', status: 'todo', depth: 0, dueDate: due(5) }
     ]},
-    { id: taskId2, title: 'Weekend Chores', statuses: [
+    { id: taskId2, title: 'Weekend Chores', created: dayOffset(-2).toISOString(), statuses: [
       { id: 'todo', label: 'To Do', color: '#6b7280', order: 0 },
       { id: 'doing', label: 'Doing', color: '#f59e0b', order: 1 },
-      { id: 'done', label: 'Done', color: '#22c55e', order: 2 }
+      { id: 'completed', label: 'Done', color: '#22c55e', order: 2 }
     ], items: [
-      { id: generateId(), text: 'Mow the lawn', status: 'todo', depth: 0 },
-      { id: generateId(), text: 'Clean garage', status: 'doing', depth: 0 },
-      { id: generateId(), text: 'Grocery shopping', status: 'done', depth: 0 }
+      { id: generateId(), text: 'Mow the lawn', status: 'todo', depth: 0, points: 25, assignedTo: uid2, dueDate: due(-1) },
+      { id: generateId(), text: 'Clean garage', status: 'doing', depth: 0, points: 40, dueDate: due(2), dueTime: '12:00' },
+      { id: generateId(), text: 'Grocery shopping', status: 'completed', depth: 0, points: 15, claimedBy: uid3 }
     ]}
   ];
   
   taskReminders[taskId1] = { devices: ['mobile_app_phone', 'mobile_app_tablet'], interval: '2h', start: '08:00', end: '20:00' };
 
-  // Points sample data
-  const uid1 = generateId();
-  const uid2 = generateId();
-  const uid3 = generateId();
   pointsUsers = {
     [uid1]: { name: 'Emma', points: 245, lifetime_points: 520 },
     [uid2]: { name: 'Jack', points: 180, lifetime_points: 380 },
@@ -1250,17 +1255,18 @@ function loadSampleData() {
   };
 
   pointsPrizes = [
-    { id: generateId(), name: 'Extra Screen Time', cost: 50, description: '30 minutes extra tablet time' },
-    { id: generateId(), name: 'Choose Dinner', cost: 100, description: 'Pick what the family has for dinner' },
-    { id: generateId(), name: 'Movie Night Pick', cost: 150, description: 'Choose the family movie' },
-    { id: generateId(), name: 'New Toy/Game', cost: 500, description: 'Pick a new toy or game up to $20' }
+    { id: generateId(), name: 'Extra Screen Time', cost: 50, description: '30 minutes extra tablet time', quantity: -1, redeemed: 1 },
+    { id: generateId(), name: 'Choose Dinner', cost: 100, description: 'Pick what the family has for dinner', quantity: -1, redeemed: 0 },
+    { id: generateId(), name: 'Movie Night Pick', cost: 150, description: 'Choose the family movie', quantity: 4, redeemed: 1 },
+    { id: generateId(), name: 'New Toy/Game', cost: 500, description: 'Pick a new toy or game up to $20', quantity: 1, redeemed: 0 }
   ];
 
   pointsAchievements = [
     { id: generateId(), name: 'First Steps', description: 'Earn your first 10 points', points_threshold: 10 },
     { id: generateId(), name: 'Rising Star', description: 'Reach 100 lifetime points', points_threshold: 100 },
     { id: generateId(), name: 'Point Master', description: 'Reach 500 lifetime points', points_threshold: 500 },
-    { id: generateId(), name: 'Champion', description: 'Reach 1000 lifetime points', points_threshold: 1000 }
+    { id: generateId(), name: 'Champion', description: 'Reach 1000 lifetime points', points_threshold: 1000 },
+    { id: generateId(), name: 'Super Helper', description: 'For going above and beyond', points_threshold: 0 }
   ];
 
   userAchievements = {
@@ -1275,6 +1281,8 @@ function loadSampleData() {
     { id: generateId(), user_id: uid3, user_name: 'Sophie', amount: 20, reason: 'Helped with dishes', timestamp: new Date(Date.now() - 10800000).toISOString() },
     { id: generateId(), user_id: uid1, user_name: 'Emma', amount: -50, reason: 'Redeemed: Extra Screen Time', timestamp: new Date(Date.now() - 14400000).toISOString() }
   ];
+
+  icalSources = [{ name: 'Family Calendar', events: [{ day: 15, title: 'Team Meeting', time: '10:00' }, { day: 22, title: 'Doctor Appointment', time: '14:30' }] }];
 }
 
 function createNote() {
@@ -1362,7 +1370,38 @@ function cancelSchedule(noteId, scheduleId) {
   showToast('Schedule cancelled');
 }
 
+function editNote(noteId) {
+  const note = notes.find(n => n.id === noteId);
+  editingNoteId = noteId;
+  noteDraft = { title: note.title, content: note.content };
+  document.getElementById('edit-note-title')?.remove();
+  renderNotes();
+  document.getElementById('edit-note-title').focus();
+}
+
+function captureNoteDraft() {
+  const title = document.getElementById('edit-note-title');
+  if (title && noteDraft) noteDraft = { title: title.value, content: document.getElementById('edit-note-content').value };
+}
+
+function cancelNoteEdit() {
+  editingNoteId = null;
+  noteDraft = null;
+  renderNotes();
+}
+
+function saveNoteEdit() {
+  captureNoteDraft();
+  const title = noteDraft.title.trim();
+  if (!title) { showToast('Please enter a title'); return; }
+  Object.assign(notes.find(n => n.id === editingNoteId), { title, content: noteDraft.content, edited: new Date().toISOString() });
+  cancelNoteEdit();
+  showToast('Note saved!');
+}
+
 function renderNotes() {
+  captureNoteDraft();
+  renderCalendar();
   const container = document.getElementById('notes-container');
   document.getElementById('notes-count').textContent = notes.length;
   if (notes.length === 0) {
@@ -1375,7 +1414,7 @@ function renderNotes() {
     const isVoice = note.isVoice;
     
     if (note.locked && !note.unlocked) {
-      return `<div class="note-card">
+      return `<div class="note-card" data-note-id="${note.id}">
         <div class="note-header"><div class="note-title">${escapeHtml(note.title)}</div><div class="note-badges"><span class="badge badge-locked">🔒Locked</span></div></div>
         <div class="locked-overlay"><div class="locked-icon">🔐</div><div class="locked-text">Password protected<br><small style="color:var(--text-muted)">(hint: demo)</small></div>
         <div class="unlock-form"><input type="password" id="unlock-${note.id}" placeholder="Enter password..."><button class="btn btn-sm" onclick="unlockNote('${note.id}')">Unlock</button></div></div>
@@ -1383,6 +1422,14 @@ function renderNotes() {
       </div>`;
     }
     
+    if (note.id === editingNoteId) {
+      return `<div class="note-card" data-note-id="${note.id}"><div class="note-edit">
+        <input type="text" id="edit-note-title" aria-label="Note title" value="${escapeHtml(noteDraft.title)}">
+        <textarea id="edit-note-content" aria-label="Note content" rows="7">${escapeHtml(noteDraft.content)}</textarea>
+        <div class="pop-row"><button class="btn btn-sm" onclick="saveNoteEdit()">Save</button><button class="btn btn-sm btn-secondary" onclick="cancelNoteEdit()">Cancel</button></div>
+      </div></div>`;
+    }
+
     const contentHtml = note.format === 'md' ? `<div class="note-content markdown">${renderMarkdown(note.content)}</div>` : `<div class="note-content">${sanitizeHtml(note.content.replace(/\n/g, '<br>'))}</div>`;
     const safeImages = note.images.map((img, idx) => ({ img, idx })).filter(({ img }) => isSafeImageData(img.data));
     const imagesHtml = safeImages.length > 0 ? `<div class="note-images">${safeImages.map(({ img, idx }) => `<div class="note-image" onclick="openNoteImage('${note.id}',${idx})"><img src="${escapeHtml(img.data)}" alt="${escapeHtml(img.name || '')}"></div>`).join('')}</div>` : '';
@@ -1394,7 +1441,7 @@ function renderNotes() {
       </div>
     ` : '';
     
-    return `<div class="note-card ${isVoice ? 'voice-note' : ''}">
+    return `<div class="note-card ${isVoice ? 'voice-note' : ''}" data-note-id="${note.id}">
       <div class="note-header">
         <div class="note-title">${escapeHtml(note.title)}</div>
         <div class="note-badges">
@@ -1406,12 +1453,13 @@ function renderNotes() {
       ${voiceIndicator}
       ${contentHtml}
       ${imagesHtml}
-      <div class="note-timestamp">${formatDate(note.created)}</div>
+      <div class="note-timestamp">${formatDate(note.created)}${note.edited ? ` • Edited ${formatDate(note.edited)}` : ''}</div>
       <div class="note-actions">
         <div class="btn-wrapper">
           <button class="btn btn-sm btn-secondary" onclick="toggleSendPanel('${note.id}')">📤 Send</button>
           ${scheduleCount > 0 ? `<span class="btn-badge">${scheduleCount}</span>` : ''}
         </div>
+        <button class="btn btn-sm btn-secondary" onclick="editNote('${note.id}')">✏️ Edit</button>
         <button class="btn btn-sm btn-danger" onclick="deleteNote('${note.id}')">Delete</button>
       </div>
       <div class="panel panel-send" id="send-panel-${note.id}">
@@ -1447,7 +1495,7 @@ function renderNotes() {
 function createList() {
   const title = document.getElementById('list-title').value.trim();
   if (!title) { showToast('Please enter a title'); return; }
-  lists.unshift({ id: generateId(), title, items: [] });
+  lists.unshift({ id: generateId(), title, created: new Date().toISOString(), items: [] });
   document.getElementById('list-title').value = '';
   renderLists();
   showToast('Checklist created!');
@@ -1481,14 +1529,17 @@ function addListItem(listId) {
   const input = document.getElementById(`add-item-${listId}`);
   const text = input.value.trim();
   if (!text) return;
-  lists.find(l => l.id === listId).items.push({ text, completed: false });
+  lists.find(l => l.id === listId).items.push({ text, completed: false, ...readItemPoints(listId) });
   input.value = '';
   renderLists();
 }
 
 function toggleItem(listId, itemIndex) {
-  lists.find(l => l.id === listId).items[itemIndex].completed = !lists.find(l => l.id === listId).items[itemIndex].completed;
+  const item = lists.find(l => l.id === listId).items[itemIndex];
+  item.completed = !item.completed;
+  const message = item.completed ? awardItem(item) : '';
   renderLists();
+  if (message) showToast(message);
 }
 
 function toggleHideCompletedLists() {
@@ -1550,51 +1601,248 @@ function toggleReminderPanel(listId) {
   document.getElementById(`reminder-panel-${listId}`).classList.toggle('show');
 }
 
-function toggleDay(listId, day) {
-  const btn = document.querySelector(`#recurring-panel-${listId} .day-btn[data-day="${day}"]`);
-  btn.classList.toggle('active');
-}
 
-function saveRecurring(listId) {
-  const panel = document.getElementById(`recurring-panel-${listId}`);
-  const days = Array.from(panel.querySelectorAll('.day-btn.active')).map(b => b.dataset.day);
-  const times = panel.querySelector('.time-preset').value;
-  if (days.length === 0) { showToast('Select at least one day'); return; }
-  listRecurring[listId] = { days, times };
+
+function saveRecurring(parentId) {
+  const config = readRecurring(document.getElementById(`recurring-panel-${parentId}`));
+  if (!config) return;
+  listRecurring[parentId] = config;
   showToast('Recurring reset saved!');
   renderLists();
+  renderTasks();
 }
 
-function removeRecurring(listId) {
-  delete listRecurring[listId];
+function recurringFields(config, multiple) {
+  const rec = { days: 'every_day', times: ['06:00'], specific: [], monthDay: 1, month: 1, ...config };
+  const times = multiple ? rec.times : rec.times.slice(0, 1);
+  const monthly = rec.days === 'monthly' || rec.days === 'quarterly' || rec.days === 'yearly';
+  return `<div class="rec-fields">
+    <select class="rec-days" aria-label="Reset days" onchange="updateRecurringFields(this)">${recurringOptions.map(([v, l]) => `<option value="${v}" ${rec.days === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+    <div class="rec-month" ${rec.days === 'yearly' ? '' : 'hidden'}><select class="rec-month-select" aria-label="Month">${monthNames.map((m, i) => `<option value="${i + 1}" ${rec.month === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+    <div class="rec-month-day" ${monthly ? '' : 'hidden'}><select class="rec-day-select" aria-label="Day of the month">${Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}" ${rec.monthDay === i + 1 ? 'selected' : ''}>Day ${i + 1}</option>`).join('')}</select></div>
+    <div class="rec-specific" ${rec.days === 'specific' ? '' : 'hidden'}><div class="rec-days-row">${weekdayNames.map(d => `<label><input type="checkbox" value="${d}" ${rec.specific.includes(d) ? 'checked' : ''}> ${d}</label>`).join('')}</div></div>
+    <div class="rec-times rec-fields">${times.map(recurringTimeRow).join('')}</div>
+    ${multiple ? '<button class="btn btn-sm btn-secondary" onclick="addRecurringTime(this)">+ Add Time</button>' : ''}
+  </div>`;
+}
+
+function recurringTimeRow(time, index) {
+  return `<div class="rec-time-row"><input type="time" class="rec-time" aria-label="Reset time" value="${escapeHtml(time)}">${index > 0 ? '<button class="btn btn-sm btn-danger" aria-label="Remove time" onclick="this.parentElement.remove()">×</button>' : ''}</div>`;
+}
+
+function addRecurringTime(btn) {
+  btn.parentElement.querySelector('.rec-times').insertAdjacentHTML('beforeend', recurringTimeRow('18:00', 1));
+}
+
+function updateRecurringFields(select) {
+  const root = select.parentElement;
+  root.querySelector('.rec-month').hidden = select.value !== 'yearly';
+  root.querySelector('.rec-month-day').hidden = !['monthly', 'quarterly', 'yearly'].includes(select.value);
+  root.querySelector('.rec-specific').hidden = select.value !== 'specific';
+}
+
+function readRecurring(root) {
+  const days = root.querySelector('.rec-days').value;
+  const specific = Array.from(root.querySelectorAll('.rec-specific input:checked')).map(cb => cb.value);
+  const times = [...new Set(Array.from(root.querySelectorAll('.rec-time')).map(i => i.value).filter(Boolean))].sort();
+  if (days === 'specific' && specific.length === 0) { showToast('Select at least one day'); return null; }
+  if (times.length === 0) { showToast('Set at least one time'); return null; }
+  return { days, specific, times, month: Number(root.querySelector('.rec-month-select').value), monthDay: Number(root.querySelector('.rec-day-select').value) };
+}
+
+function recurringSummary(rec) {
+  let when = recurringOptions.find(([v]) => v === rec.days)[1];
+  if (rec.days === 'specific') when = rec.specific.join(', ');
+  if (rec.days === 'monthly' || rec.days === 'quarterly') when += ` on day ${rec.monthDay}`;
+  if (rec.days === 'yearly') when += ` on ${monthNames[rec.month - 1]} ${rec.monthDay}`;
+  return `${when} at ${rec.times.join(', ')}`;
+}
+
+function recurringPanel(parentId) {
+  const rec = listRecurring[parentId];
+  return `<div class="panel panel-recurring" id="recurring-panel-${parentId}">
+        <div class="panel-title">📅 Recurring Reset</div>
+        ${recurringFields(rec, true)}
+        <div class="panel-actions">
+          <button class="btn btn-sm btn-success" onclick="saveRecurring('${parentId}')">Save</button>
+          ${rec ? `<button class="btn btn-sm btn-danger" onclick="removeRecurring('${parentId}')">Remove</button>` : ''}
+        </div>
+      </div>`;
+}
+
+function removeRecurring(parentId) {
+  delete listRecurring[parentId];
   showToast('Recurring reset removed');
   renderLists();
+  renderTasks();
 }
 
-function toggleItemRecurring(parentId, itemIndex, type) {
-  const key = `${parentId}:${itemIndex}`;
-  const popup = document.getElementById(`item-rec-popup-${parentId}-${itemIndex}`);
-  popup.style.display = popup.style.display === 'none' ? 'block' : 'none';
+function openItemRecurring(btn, type, parentId, itemIndex) {
+  const rec = itemRecurring[`${parentId}:${itemIndex}`];
+  openPop(btn, `<div class="pop-title">Item Recurring Reset</div><div class="pop-stack">${recurringFields(rec, false)}
+    <div class="pop-row"><button class="btn btn-sm btn-success" onclick="saveItemRecurring('${parentId}',${itemIndex},'${type}')">Save</button>
+    ${rec ? `<button class="btn btn-sm btn-danger" onclick="removeItemRecurring('${parentId}',${itemIndex},'${type}')">Remove</button>` : ''}</div></div>`);
+}
+
+function openPop(btn, html) {
+  const pop = document.getElementById('popover');
+  const wasOpen = pop.anchor === btn && pop.classList.contains('show');
+  closePop();
+  if (wasOpen) return;
+  pop.anchor = btn;
+  pop.innerHTML = html;
+  pop.classList.add('show');
+  const rect = btn.getBoundingClientRect();
+  const width = document.documentElement.clientWidth;
+  const left = Math.max(8, Math.min(rect.right - pop.offsetWidth, width - pop.offsetWidth - 8));
+  const fitsBelow = rect.bottom + pop.offsetHeight + 8 < window.innerHeight;
+  const top = fitsBelow || rect.top < pop.offsetHeight + 8 ? rect.bottom + 6 : rect.top - pop.offsetHeight - 6;
+  pop.style.left = `${left + window.scrollX}px`;
+  pop.style.top = `${top + window.scrollY}px`;
+}
+
+function closePop() {
+  const pop = document.getElementById('popover');
+  pop.classList.remove('show');
+  pop.anchor = null;
+}
+
+function getItem(type, parentId, itemIndex) {
+  return (type === 'list' ? lists : taskLists).find(p => p.id === parentId).items[itemIndex];
+}
+
+function renderItems(type) {
+  if (type === 'list') renderLists();
+  else { renderTasks(); renderKanban(); }
+}
+
+function isItemDone(item) {
+  return item.completed === true || item.status === 'completed';
+}
+
+function pointsVisible(type) {
+  return pointsSettings.enabled && (type === 'list' ? pointsSettings.lists : pointsSettings.tasks);
+}
+
+function userOptions(emptyLabel, showPoints) {
+  return `<option value="">${emptyLabel}</option>` + Object.entries(pointsUsers).map(([id, user]) => `<option value="${id}">${escapeHtml(user.name)}${showPoints ? ` (${user.points} pts)` : ''}</option>`).join('');
+}
+
+function itemPointsFields(type, parentId) {
+  if (!pointsVisible(type)) return '';
+  return `<div class="item-extra"><label for="item-points-${parentId}" title="Set to 0 for no bounty">Points:</label><input type="number" id="item-points-${parentId}" min="0" max="1000" value="0">
+    <select id="item-assign-${parentId}" aria-label="Assign to">${userOptions('Open Bounty')}</select></div>`;
+}
+
+function readItemPoints(parentId) {
+  const input = document.getElementById(`item-points-${parentId}`);
+  const points = input ? Math.min(1000, Math.max(0, parseInt(input.value) || 0)) : 0;
+  if (!points) return {};
+  return { points, assignedTo: document.getElementById(`item-assign-${parentId}`).value };
+}
+
+function itemChips(type, parentId, itemIndex, item) {
+  const args = `this,'${type}','${parentId}',${itemIndex}`;
+  const rec = itemRecurring[`${parentId}:${itemIndex}`];
+  let html = '';
+  if (pointsVisible(type) && item.points > 0) {
+    if (item.claimedBy) {
+      html += `<span class="chip chip-claimed" title="Claimed by ${escapeHtml(pointsUsers[item.claimedBy]?.name || 'user')}">✓ ${item.points}pts</span>`;
+    } else if (pointsUsers[item.assignedTo]) {
+      const name = escapeHtml(pointsUsers[item.assignedTo].name);
+      html += `<button class="chip chip-assigned" title="Assigned to ${name}. Click to claim" onclick="openClaim(${args})">👤 ${name} (${item.points}pts)</button>`;
+    } else {
+      html += `<button class="chip chip-bounty" title="Open Bounty. Click to claim" onclick="openClaim(${args})">⭐ Open Bounty (${item.points}pts)</button>`;
+    }
+  }
+  if (item.dueDate) {
+    const overdue = item.dueDate < formatDateISO(new Date()) && !isItemDone(item);
+    html += `<button class="chip ${overdue ? 'chip-overdue' : 'chip-due'}" title="Edit due date" onclick="openDueDate(${args})">${overdue ? '⚠️' : '📅'} ${formatEventDate(item.dueDate)}${item.dueTime ? ` ${escapeHtml(item.dueTime)}` : ''}</button>`;
+  } else {
+    html += `<button class="chip chip-empty" title="Set due date" aria-label="Set due date" onclick="openDueDate(${args})">📅</button>`;
+  }
+  html += `<button class="chip ${rec ? 'chip-recurring' : 'chip-empty'}" title="${rec ? escapeHtml(recurringSummary(rec)) : 'Add recurring reset'}" aria-label="Item recurring reset" onclick="openItemRecurring(${args})">⟳</button>`;
+  return html;
+}
+
+function openDueDate(btn, type, parentId, itemIndex) {
+  const item = getItem(type, parentId, itemIndex);
+  openPop(btn, `<div class="pop-title">${item.dueDate ? 'Edit' : 'Set'} Due Date</div><div class="pop-stack">
+    <input type="date" id="due-date" aria-label="Due date" value="${escapeHtml(item.dueDate || '')}">
+    <input type="time" id="due-time" aria-label="Due time" value="${escapeHtml(item.dueTime || '')}">
+    <div class="pop-row"><button class="btn btn-sm" onclick="saveDueDate('${type}','${parentId}',${itemIndex})">Save</button>
+    ${item.dueDate ? `<button class="btn btn-sm btn-danger" onclick="clearDueDate('${type}','${parentId}',${itemIndex})">Clear</button>` : ''}</div></div>`);
+}
+
+function saveDueDate(type, parentId, itemIndex) {
+  const dueDate = document.getElementById('due-date').value;
+  if (!dueDate) { showToast('Please select a date'); return; }
+  Object.assign(getItem(type, parentId, itemIndex), { dueDate, dueTime: document.getElementById('due-time').value });
+  closePop();
+  renderItems(type);
+  showToast('Due date saved!');
+}
+
+function clearDueDate(type, parentId, itemIndex) {
+  const item = getItem(type, parentId, itemIndex);
+  delete item.dueDate;
+  delete item.dueTime;
+  closePop();
+  renderItems(type);
+  showToast('Due date removed');
+}
+
+function openClaim(btn, type, parentId, itemIndex) {
+  if (!pointsSettings.selfClaim) { showToast('Self claim is off. Ask a points admin'); return; }
+  const item = getItem(type, parentId, itemIndex);
+  const assigned = pointsUsers[item.assignedTo];
+  const name = assigned ? escapeHtml(assigned.name) : '';
+  openPop(btn, `<div class="pop-title">${assigned ? `Assigned to ${name}` : `Claim ${item.points} points`}</div><div class="pop-stack">
+    ${assigned ? `<div>${item.points} points</div>` : `<select id="claim-user" aria-label="Claim for">${userOptions('Select user...')}</select>`}
+    <button class="btn btn-sm" onclick="claimItem('${type}','${parentId}',${itemIndex})">${assigned ? `Claim for ${name}` : 'Claim'}</button></div>`);
+}
+
+function claimItem(type, parentId, itemIndex) {
+  const item = getItem(type, parentId, itemIndex);
+  const userId = pointsUsers[item.assignedTo] ? item.assignedTo : document.getElementById('claim-user').value;
+  if (!userId) { showToast('Please select a user'); return; }
+  const message = awardItem(item, userId);
+  closePop();
+  renderItems(type);
+  showToast(message);
+}
+
+function awardItem(item, userId = item.assignedTo) {
+  if (!pointsSettings.enabled || !item.points || item.claimedBy || !pointsUsers[userId]) return '';
+  item.claimedBy = userId;
+  const message = changePoints(userId, item.points, `Completed: ${item.text}`);
+  renderPoints();
+  return message;
+}
+
+function changePoints(userId, amount, reason) {
+  const user = pointsUsers[userId];
+  user.points = Math.max(0, user.points + amount);
+  if (amount > 0) user.lifetime_points += amount;
+  pointsHistory.unshift({ id: generateId(), user_id: userId, user_name: user.name, amount, reason, timestamp: new Date().toISOString() });
+  const earned = checkAutoAchievements(userId);
+  return `${amount > 0 ? '+' : ''}${amount} points for ${user.name}!${earned.map(name => ` 🏆 Earned "${name}"!`).join('')}`;
 }
 
 function saveItemRecurring(parentId, itemIndex, type) {
-  const key = `${parentId}:${itemIndex}`;
-  const popup = document.getElementById(`item-rec-popup-${parentId}-${itemIndex}`);
-  const days = popup.querySelector('.item-rec-days').value;
-  const time = popup.querySelector('.item-rec-time').value;
-  itemRecurring[key] = { type, parentId, itemIndex, days, time };
-  popup.style.display = 'none';
+  const config = readRecurring(document.getElementById('popover'));
+  if (!config) return;
+  itemRecurring[`${parentId}:${itemIndex}`] = { ...config, type, parentId, itemIndex };
+  closePop();
   showToast('Item recurring saved!');
-  if (type === 'list') renderLists();
-  else renderTasks();
+  renderItems(type);
 }
 
 function removeItemRecurring(parentId, itemIndex, type) {
-  const key = `${parentId}:${itemIndex}`;
-  delete itemRecurring[key];
+  delete itemRecurring[`${parentId}:${itemIndex}`];
+  closePop();
   showToast('Item recurring removed');
-  if (type === 'list') renderLists();
-  else renderTasks();
+  renderItems(type);
 }
 
 function saveReminder(listId, type = 'list') {
@@ -1622,26 +1870,24 @@ function removeReminder(listId, type = 'list') {
 }
 
 function renderLists() {
+  renderCalendar();
   const container = document.getElementById('lists-container');
   document.getElementById('lists-count').textContent = lists.length;
   if (lists.length === 0) {
     container.innerHTML = `<div class="empty-state"><div class="empty-icon">☑️</div><div class="empty-text">No checklists yet</div><div class="empty-hint">Create your first checklist above</div></div>`;
     return;
   }
-  const allDays = [['mon','Mon'],['tue','Tue'],['wed','Wed'],['thu','Thu'],['fri','Fri'],['sat','Sat'],['sun','Sun']];
-  
   container.innerHTML = lists.map(list => {
     const completed = list.items.filter(i => i.completed).length;
     const total = list.items.length;
     const hasRecurring = !!listRecurring[list.id];
     const hasReminder = !!listReminders[list.id];
-    const rec = listRecurring[list.id] || { days: [], times: '06:00' };
     const rem = listReminders[list.id] || { devices: [], interval: '4h', start: '09:00', end: '21:00' };
     
     return `<div class="list-card" data-list-id="${list.id}">
       <div class="list-header">
         <div class="list-title">${escapeHtml(list.title)}
-          ${hasRecurring ? '<span class="config-badge active">🔄 Recurring</span>' : ''}
+          ${hasRecurring ? `<span class="config-badge active" title="${escapeHtml(recurringSummary(listRecurring[list.id]))}">🔄 Recurring</span>` : ''}
           ${hasReminder ? '<span class="config-badge reminder-active">🔔 Reminder</span>' : ''}
         </div>
         <div class="list-progress">${completed}/${total}</div>
@@ -1649,37 +1895,11 @@ function renderLists() {
       <div class="list-items">
         ${list.items.length === 0 ? '<div style="color:var(--text-muted);font-size:0.85rem;padding:8px;">No items yet</div>' : list.items.map((item, i) => {
           if (hideCompletedLists && item.completed) return '';
-          const itemKey = `${list.id}:${i}`;
-          const hasItemRec = !!itemRecurring[itemKey];
-          const itemRec = itemRecurring[itemKey] || { days: 'every_day', time: '06:00' };
           return `
           <div class="list-item">
             <input type="checkbox" class="item-checkbox" ${item.completed ? 'checked' : ''} onchange="toggleItem('${list.id}',${i})">
             <span class="item-text ${item.completed ? 'completed' : ''}">${escapeHtml(item.text)}</span>
-            <div style="position:relative;display:inline-flex;">
-              <button class="btn btn-sm ${hasItemRec ? 'btn-success' : 'btn-secondary'}" style="padding:2px 6px;font-size:0.7rem;" onclick="toggleItemRecurring('${list.id}',${i},'list')" title="${hasItemRec ? 'Edit item recurring' : 'Add item recurring'}">⟳</button>
-              <div id="item-rec-popup-${list.id}-${i}" style="display:none;position:absolute;top:100%;right:0;z-index:100;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3);min-width:200px;">
-                <div style="font-size:0.85em;color:var(--success);margin-bottom:8px;font-weight:600;">Item Recurring Reset</div>
-                <div style="margin-bottom:8px;">
-                  <label style="font-size:0.8em;color:var(--text-muted);">Days:</label>
-                  <select class="item-rec-days" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
-                    <option value="every_day" ${itemRec.days==='every_day'?'selected':''}>Every day</option>
-                    <option value="weekdays" ${itemRec.days==='weekdays'?'selected':''}>Weekdays</option>
-                    <option value="weekends" ${itemRec.days==='weekends'?'selected':''}>Weekends</option>
-                    <option value="monthly" ${itemRec.days==='monthly'?'selected':''}>Monthly</option>
-                    <option value="quarterly" ${itemRec.days==='quarterly'?'selected':''}>Quarterly</option>
-                  </select>
-                </div>
-                <div style="margin-bottom:8px;">
-                  <label style="font-size:0.8em;color:var(--text-muted);">Time:</label>
-                  <input type="time" class="item-rec-time" value="${escapeHtml(itemRec.time)}" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
-                </div>
-                <div style="display:flex;gap:6px;">
-                  <button class="btn btn-sm btn-success" onclick="saveItemRecurring('${list.id}',${i},'list')">Save</button>
-                  ${hasItemRec ? `<button class="btn btn-sm btn-danger" onclick="removeItemRecurring('${list.id}',${i},'list')">Remove</button>` : ''}
-                </div>
-              </div>
-            </div>
+            ${itemChips('list', list.id, i, item)}
             <button class="btn btn-sm btn-danger item-delete" onclick="deleteListItem('${list.id}',${i})">×</button>
           </div>
         `}).join('')}
@@ -1687,6 +1907,7 @@ function renderLists() {
       <div class="add-item-form">
         <input type="text" id="add-item-${list.id}" placeholder="Add new item..." onkeypress="if(event.key==='Enter')addListItem('${list.id}')">
         <button class="btn btn-sm" onclick="addListItem('${list.id}')">Add</button>
+        ${itemPointsFields('list', list.id)}
       </div>
       <div class="list-actions">
         <button class="btn btn-sm btn-secondary" onclick="resetList('${list.id}')">🔄 Reset</button>
@@ -1694,19 +1915,7 @@ function renderLists() {
         <button class="btn btn-sm ${hasReminder ? 'btn-purple' : 'btn-secondary'}" onclick="toggleReminderPanel('${list.id}')">🔔 Remind</button>
         <button class="btn btn-sm btn-danger" onclick="deleteList('${list.id}')">Delete</button>
       </div>
-      <div class="panel panel-recurring" id="recurring-panel-${list.id}">
-        <div class="panel-title">📅 Recurring Reset</div>
-        <div class="panel-row"><span class="panel-label">Days:</span>
-          <div class="day-selector">${allDays.map(([d,l]) => `<button class="day-btn ${rec.days.includes(d)?'active':''}" data-day="${d}" onclick="toggleDay('${list.id}','${d}')">${l}</button>`).join('')}</div>
-        </div>
-        <div class="panel-row"><span class="panel-label">Time:</span>
-          <select class="time-preset" style="flex:1;">${timePresets.map(t => `<option value="${t.value}" ${rec.times===t.value?'selected':''}>${t.label}</option>`).join('')}</select>
-        </div>
-        <div class="panel-actions">
-          <button class="btn btn-sm btn-success" onclick="saveRecurring('${list.id}')">Save</button>
-          ${hasRecurring ? `<button class="btn btn-sm btn-danger" onclick="removeRecurring('${list.id}')">Remove</button>` : ''}
-        </div>
-      </div>
+      ${recurringPanel(list.id)}
       <div class="panel panel-reminder" id="reminder-panel-${list.id}">
         <div class="panel-title">🔔 Reminder</div>
         <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}" ${rem.devices.includes(d.id)?'checked':''}>${escapeHtml(d.name)}</label>`).join('')}</div>
@@ -1731,6 +1940,7 @@ function createTaskList() {
   taskLists.unshift({ 
     id: generateId(), 
     title, 
+    created: new Date().toISOString(),
     statuses: [
       { id: 'todo', label: 'To Do', color: '#6b7280', order: 0 },
       { id: 'in_progress', label: 'In Progress', color: '#3b82f6', order: 1 },
@@ -1752,6 +1962,7 @@ function deleteTaskList(id) {
       setTimeout(() => {
         taskLists = taskLists.filter(t => t.id !== id);
         delete taskReminders[id];
+      delete listRecurring[id];
         clearItemRecurring(id);
         renderTasks();
         renderKanban();
@@ -1760,6 +1971,7 @@ function deleteTaskList(id) {
     } else {
       taskLists = taskLists.filter(t => t.id !== id);
       delete taskReminders[id];
+      delete listRecurring[id];
       clearItemRecurring(id);
       renderTasks();
       renderKanban();
@@ -1774,7 +1986,7 @@ function addTaskItem(taskListId, parentIndex = null) {
   const input = document.getElementById(inputId);
   const text = input.value.trim();
   if (!text) return;
-  const newItem = { id: generateId(), text, status: 'todo', depth: parentIndex !== null ? taskList.items[parentIndex].depth + 1 : 0 };
+  const newItem = { id: generateId(), text, status: firstStatus(taskList), depth: parentIndex !== null ? taskList.items[parentIndex].depth + 1 : 0, ...(parentIndex === null ? readItemPoints(taskListId) : {}) };
   if (parentIndex !== null) {
     let insertAt = parentIndex + 1;
     while (insertAt < taskList.items.length && taskList.items[insertAt].depth > taskList.items[parentIndex].depth) insertAt++;
@@ -1788,14 +2000,15 @@ function addTaskItem(taskListId, parentIndex = null) {
 
 function updateTaskStatus(taskListId, itemIndex, newStatus) {
   const taskList = taskLists.find(t => t.id === taskListId);
-  taskList.items[itemIndex].status = newStatus;
+  const finished = [taskList.items[itemIndex]];
+  finished[0].status = newStatus;
   if (newStatus === 'completed') {
-    const parentDepth = taskList.items[itemIndex].depth;
-    for (let i = itemIndex + 1; i < taskList.items.length; i++) {
-      if (taskList.items[i].depth > parentDepth) taskList.items[i].status = 'completed';
-      else break;
+    for (let i = itemIndex + 1; i < taskList.items.length && taskList.items[i].depth > finished[0].depth; i++) {
+      taskList.items[i].status = 'completed';
+      finished.push(taskList.items[i]);
     }
-    showToast('Task completed!');
+    const earned = finished.map(item => awardItem(item)).filter(Boolean);
+    showToast(earned.length ? earned.join(' ') : 'Task completed!');
   }
   renderTasks();
   renderKanban();
@@ -1816,7 +2029,8 @@ function deleteTaskItem(taskListId, itemIndex) {
 }
 
 function resetTaskList(taskListId) {
-  taskLists.find(t => t.id === taskListId).items.forEach(item => item.status = 'todo');
+  const taskList = taskLists.find(t => t.id === taskListId);
+  taskList.items.forEach(item => item.status = firstStatus(taskList));
   renderTasks();
   renderKanban();
   showToast('Task list reset!');
@@ -1832,7 +2046,79 @@ function toggleTaskReminderPanel(taskId) {
   document.getElementById(`task-reminder-panel-${taskId}`).classList.toggle('show');
 }
 
+function sortedStatuses(taskList) {
+  return [...taskList.statuses].sort((a, b) => a.order - b.order);
+}
+
+function firstStatus(taskList) {
+  return sortedStatuses(taskList).find(st => st.id !== 'completed').id;
+}
+
+function toggleColumnsPanel(taskListId) {
+  if (!openColumnPanels.delete(taskListId)) openColumnPanels.add(taskListId);
+  document.getElementById(`columns-panel-${taskListId}`).classList.toggle('show');
+}
+
+function columnsPanel(taskList) {
+  const statuses = sortedStatuses(taskList);
+  return `<div class="panel panel-columns ${openColumnPanels.has(taskList.id) ? 'show' : ''}" id="columns-panel-${taskList.id}">
+        <div class="panel-title">🗂️ Columns</div>
+        ${statuses.map((st, i) => `<div class="column-row">
+          <input type="color" aria-label="Column color" value="${escapeHtml(st.color)}" onchange="updateColumn('${taskList.id}','${st.id}','color',this.value)">
+          <input type="text" aria-label="Column name" value="${escapeHtml(st.label)}" onchange="updateColumn('${taskList.id}','${st.id}','label',this.value)">
+          <button class="btn btn-sm btn-secondary" aria-label="Move up" ${i === 0 ? 'disabled' : ''} onclick="moveColumn('${taskList.id}',${i},-1)">↑</button>
+          <button class="btn btn-sm btn-secondary" aria-label="Move down" ${i === statuses.length - 1 ? 'disabled' : ''} onclick="moveColumn('${taskList.id}',${i},1)">↓</button>
+          <button class="btn btn-sm btn-danger" aria-label="Delete column" onclick="deleteColumn('${taskList.id}','${st.id}')">×</button>
+        </div>`).join('')}
+        <div class="column-row">
+          <input type="color" id="column-color-${taskList.id}" aria-label="New column color" value="#a855f7">
+          <input type="text" id="column-label-${taskList.id}" placeholder="New column..." onkeypress="if(event.key==='Enter')addColumn('${taskList.id}')">
+          <button class="btn btn-sm" onclick="addColumn('${taskList.id}')">Add Column</button>
+        </div>
+      </div>`;
+}
+
+function addColumn(taskListId) {
+  const taskList = taskLists.find(t => t.id === taskListId);
+  const label = document.getElementById(`column-label-${taskListId}`).value.trim();
+  if (!label) { showToast('Please enter a column name'); return; }
+  const color = document.getElementById(`column-color-${taskListId}`).value;
+  const order = Math.max(...taskList.statuses.map(st => st.order)) + 1;
+  taskList.statuses.push({ id: `col_${generateId().replace(/-/g, '')}`, label, color, order });
+  renderItems('task');
+  showToast('Column added!');
+}
+
+function updateColumn(taskListId, statusId, field, value) {
+  const text = value.trim();
+  if (text) taskLists.find(t => t.id === taskListId).statuses.find(st => st.id === statusId)[field] = text;
+  renderItems('task');
+  showToast(text ? 'Column updated!' : 'Please enter a column name');
+}
+
+function moveColumn(taskListId, index, delta) {
+  const taskList = taskLists.find(t => t.id === taskListId);
+  const statuses = sortedStatuses(taskList);
+  [statuses[index], statuses[index + delta]] = [statuses[index + delta], statuses[index]];
+  statuses.forEach((st, i) => st.order = i);
+  renderItems('task');
+}
+
+function deleteColumn(taskListId, statusId) {
+  if (statusId === 'completed') { showToast('The completed column is needed to finish tasks'); return; }
+  const taskList = taskLists.find(t => t.id === taskListId);
+  const remaining = sortedStatuses(taskList).filter(st => st.id !== statusId);
+  if (remaining.length < 2) { showToast('Keep at least two columns'); return; }
+  const target = remaining.find(st => st.id !== 'completed');
+  if (!confirm(`Delete this column? Its tasks move to ${target.label}.`)) return;
+  taskList.statuses = remaining;
+  taskList.items.forEach(item => { if (item.status === statusId) item.status = target.id; });
+  renderItems('task');
+  showToast('Column deleted');
+}
+
 function renderTasks() {
+  renderCalendar();
   const container = document.getElementById('tasks-container');
   document.getElementById('tasks-count').textContent = taskLists.length;
   if (taskLists.length === 0) {
@@ -1841,14 +2127,8 @@ function renderTasks() {
   }
   
   container.innerHTML = taskLists.map(taskList => {
-    const statuses = taskList.statuses || [
-      { id: 'todo', label: 'To Do' },
-      { id: 'in_progress', label: 'In Progress' },
-      { id: 'completed', label: 'Completed' }
-    ];
-    const statusLabels = {};
-    statuses.forEach(s => statusLabels[s.id] = s.label);
-    
+    const statuses = sortedStatuses(taskList);
+    const hasRecurring = !!listRecurring[taskList.id];
     const completed = taskList.items.filter(i => i.status === 'completed').length;
     const total = taskList.items.length;
     const hasReminder = !!taskReminders[taskList.id];
@@ -1857,6 +2137,7 @@ function renderTasks() {
     return `<div class="task-card" data-task-id="${taskList.id}">
       <div class="task-header">
         <div class="task-title">${escapeHtml(taskList.title)}
+          ${hasRecurring ? `<span class="config-badge active" title="${escapeHtml(recurringSummary(listRecurring[taskList.id]))}">🔄 Recurring</span>` : ''}
           ${hasReminder ? '<span class="config-badge reminder-active">🔔 Reminder</span>' : ''}
         </div>
         <div class="task-progress">${completed}/${total}</div>
@@ -1864,40 +2145,14 @@ function renderTasks() {
       <div class="task-items">
         ${taskList.items.length === 0 ? '<div style="color:var(--text-muted);font-size:0.85rem;padding:8px;">No tasks yet</div>' : taskList.items.map((item, i) => {
           if (hideCompletedTasks && item.status === 'completed') return '';
-          const itemKey = `${taskList.id}:${i}`;
-          const hasItemRec = !!itemRecurring[itemKey];
-          const itemRec = itemRecurring[itemKey] || { days: 'every_day', time: '06:00' };
           return `
           <div class="task-item depth-${Math.min(item.depth, 3)}">
             <span class="task-item-text ${item.status === 'completed' ? 'completed' : ''}">${escapeHtml(item.text)}</span>
             <select class="status-select" onchange="updateTaskStatus('${taskList.id}',${i},this.value)">
-              ${statuses.map(s => `<option value="${escapeHtml(s.id)}" ${item.status === s.id ? 'selected' : ''}>${escapeHtml(statusLabels[s.id])}</option>`).join('')}
+              ${statuses.map(s => `<option value="${escapeHtml(s.id)}" ${item.status === s.id ? 'selected' : ''}>${escapeHtml(s.label)}</option>`).join('')}
             </select>
+            ${itemChips('task', taskList.id, i, item)}
             <div class="task-item-actions">
-              <div style="position:relative;display:inline-flex;">
-                <button class="btn btn-sm ${hasItemRec ? 'btn-success' : 'btn-secondary'}" style="padding:2px 6px;font-size:0.7rem;" onclick="toggleItemRecurring('${taskList.id}',${i},'task')" title="${hasItemRec ? 'Edit item recurring' : 'Add item recurring'}">⟳</button>
-                <div id="item-rec-popup-${taskList.id}-${i}" style="display:none;position:absolute;top:100%;right:0;z-index:100;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;box-shadow:0 4px 12px rgba(0,0,0,0.3);min-width:200px;">
-                  <div style="font-size:0.85em;color:var(--success);margin-bottom:8px;font-weight:600;">Item Recurring Reset</div>
-                  <div style="margin-bottom:8px;">
-                    <label style="font-size:0.8em;color:var(--text-muted);">Days:</label>
-                    <select class="item-rec-days" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
-                      <option value="every_day" ${itemRec.days==='every_day'?'selected':''}>Every day</option>
-                      <option value="weekdays" ${itemRec.days==='weekdays'?'selected':''}>Weekdays</option>
-                      <option value="weekends" ${itemRec.days==='weekends'?'selected':''}>Weekends</option>
-                      <option value="monthly" ${itemRec.days==='monthly'?'selected':''}>Monthly</option>
-                      <option value="quarterly" ${itemRec.days==='quarterly'?'selected':''}>Quarterly</option>
-                    </select>
-                  </div>
-                  <div style="margin-bottom:8px;">
-                    <label style="font-size:0.8em;color:var(--text-muted);">Time:</label>
-                    <input type="time" class="item-rec-time" value="${escapeHtml(itemRec.time)}" style="width:100%;padding:4px;border:1px solid var(--border);border-radius:4px;background:var(--bg-elevated);color:var(--text-primary);font-size:0.85em;">
-                  </div>
-                  <div style="display:flex;gap:6px;">
-                    <button class="btn btn-sm btn-success" onclick="saveItemRecurring('${taskList.id}',${i},'task')">Save</button>
-                    ${hasItemRec ? `<button class="btn btn-sm btn-danger" onclick="removeItemRecurring('${taskList.id}',${i},'task')">Remove</button>` : ''}
-                  </div>
-                </div>
-              </div>
               <button class="btn btn-sm btn-icon" onclick="toggleSubtaskInput('${taskList.id}',${i})" title="Add subtask">+</button>
               <button class="btn btn-sm btn-danger" onclick="deleteTaskItem('${taskList.id}',${i})">×</button>
             </div>
@@ -1913,12 +2168,17 @@ function renderTasks() {
       <div class="add-task-form">
         <input type="text" id="add-task-${taskList.id}" placeholder="Add new task..." onkeypress="if(event.key==='Enter')addTaskItem('${taskList.id}')">
         <button class="btn btn-sm" onclick="addTaskItem('${taskList.id}')">Add Task</button>
+        ${itemPointsFields('task', taskList.id)}
       </div>
       <div class="task-actions">
         <button class="btn btn-sm btn-secondary" onclick="resetTaskList('${taskList.id}')">🔄 Reset All</button>
+        <button class="btn btn-sm ${hasRecurring ? 'btn-success' : 'btn-secondary'}" onclick="toggleRecurringPanel('${taskList.id}')">📅 Recurring</button>
+        <button class="btn btn-sm btn-secondary" onclick="toggleColumnsPanel('${taskList.id}')">🗂️ Columns</button>
         <button class="btn btn-sm ${hasReminder ? 'btn-purple' : 'btn-secondary'}" onclick="toggleTaskReminderPanel('${taskList.id}')">🔔 Remind</button>
         <button class="btn btn-sm btn-danger" onclick="deleteTaskList('${taskList.id}')">Delete</button>
       </div>
+      ${recurringPanel(taskList.id)}
+      ${columnsPanel(taskList)}
       <div class="panel panel-reminder" id="task-reminder-panel-${taskList.id}">
         <div class="panel-title">🔔 Reminder</div>
         <div class="panel-devices">${devices.map(d => `<label class="device-check"><input type="checkbox" class="device-cb" value="${d.id}" ${rem.devices.includes(d.id)?'checked':''}>${escapeHtml(d.name)}</label>`).join('')}</div>
@@ -1946,12 +2206,7 @@ function renderKanban() {
   }
   
   container.innerHTML = taskLists.map(taskList => {
-    const statuses = taskList.statuses || [
-      { id: 'todo', label: 'To Do', color: '#6b7280', order: 0 },
-      { id: 'in_progress', label: 'In Progress', color: '#3b82f6', order: 1 },
-      { id: 'completed', label: 'Completed', color: '#10b981', order: 2 }
-    ];
-    const sortedStatuses = [...statuses].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const statuses = sortedStatuses(taskList);
     
     const topLevelItems = taskList.items.filter(item => item.depth === 0);
     const completed = taskList.items.filter(i => i.status === 'completed').length;
@@ -1967,7 +2222,7 @@ function renderKanban() {
       </div>
       
       <div class="kanban-board">
-        ${sortedStatuses.map(status => {
+        ${statuses.map(status => {
           const statusItems = topLevelItems.filter(item => item.status === status.id);
           const color = status.color || '#6b7280';
           
@@ -2257,42 +2512,125 @@ function openNoteImage(noteId, index) {
 }
 function openImageModal(src) { document.getElementById('modal-image').src = src; document.getElementById('image-modal').classList.add('show'); }
 function closeImageModal() { document.getElementById('image-modal').classList.remove('show'); }
-function showToast(message) { const toast = document.getElementById('toast'); toast.textContent = message; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 2500); }
+let toastTimer = null;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3000);
+}
 
 function generateCalendarEvents() {
   calendarEvents = [];
   const today = formatDateISO(new Date());
-  
+  const add = (type, source, refId, title, date, time = '') => calendarEvents.push({ type, source, refId, title, date, time });
+  const addStamp = (type, source, refId, title, iso) => {
+    const d = new Date(iso);
+    add(type, source, refId, title, formatDateISO(d), `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`);
+  };
+
   notes.forEach(note => {
-    calendarEvents.push({ date: formatDateISO(new Date(note.created)), title: note.title, type: 'note-created', color: eventColors['note-created'] });
+    addStamp('note-created', 'notes', note.id, note.title, note.created);
+    if (note.edited) addStamp('note-edited', 'notes', note.id, note.title, note.edited);
+    (scheduledNotes[note.id] || []).forEach(s => addStamp('note-reminder', 'notes', note.id, note.title, s.time));
   });
-  
-  lists.forEach(list => {
-    if (list.dueDate) {
-      calendarEvents.push({ date: list.dueDate, title: list.title, type: 'list-due', color: eventColors['list-due'] });
-    }
-  });
-  
-  taskLists.forEach(taskList => {
-    taskList.items.forEach(item => {
-      if (item.dueDate) {
-        const isOverdue = item.dueDate < today && item.status !== 'completed';
-        calendarEvents.push({
-          date: item.dueDate,
-          title: `${taskList.title}: ${item.text}`,
-          type: isOverdue ? 'task-overdue' : 'task-due',
-          color: isOverdue ? eventColors['task-overdue'] : eventColors['task-due']
-        });
-      }
+
+  [['lists', 'list', lists], ['tasks', 'task', taskLists]].forEach(([source, prefix, parents]) => parents.forEach(parent => {
+    addStamp(`${prefix}-created`, source, parent.id, parent.title, parent.created);
+    parent.items.filter(item => item.dueDate).forEach(item => {
+      const type = isItemDone(item) ? 'completed' : item.dueDate < today ? 'task-overdue' : `${prefix}-due`;
+      add(type, source, parent.id, `${parent.title}: ${item.text}`, item.dueDate, item.dueTime);
     });
-  });
-  
-  const viewYear = currentDate.getFullYear();
-  const viewMonth = currentDate.getMonth();
-  calendarEvents.push(
-    { date: formatDateISO(new Date(viewYear, viewMonth, 15)), title: 'Team Meeting', type: 'imported', color: eventColors['imported'] },
-    { date: formatDateISO(new Date(viewYear, viewMonth, 22)), title: 'Doctor Appointment', type: 'imported', color: eventColors['imported'] }
-  );
+  }));
+
+  const months = new Set();
+  [currentDate, new Date()].forEach(base => [-1, 0, 1].forEach(offset => months.add(formatDateISO(new Date(base.getFullYear(), base.getMonth() + offset, 1)).slice(0, 7))));
+  icalSources.forEach(cal => months.forEach(month => cal.events.forEach(e => {
+    add('imported', 'calendar', '', e.title, `${month}-${String(e.day).padStart(2, '0')}`, e.time);
+  })));
+  calendarEvents.sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+}
+
+function eventType(event) {
+  return eventTypes.find(t => t.key === event.type);
+}
+
+function visibleEvents(source) {
+  return calendarEvents.filter(e => eventType(e).show && (!source || e.source === source));
+}
+
+function eventTextColor(hex) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? '#000' : '#fff';
+}
+
+function openDay(el, date, source = '') {
+  const events = visibleEvents(source).filter(e => e.date === date);
+  openPop(el, `<div class="pop-title">${new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
+    <div class="pop-stack">${events.map(eventButton).join('') || '<div class="mini-cal-empty">No events on this day</div>'}
+    <button class="btn btn-sm btn-secondary" onclick="closePop()">Close</button></div>`);
+}
+
+function eventButton(event) {
+  const type = eventType(event);
+  return `<button class="pop-event" onclick="openEvent('${event.source}','${event.refId}')">
+    <span class="mini-cal-event-dot" style="background:${type.color}"></span>
+    <span><strong>${escapeHtml(event.title)}</strong><br><small>${type.label}${event.time ? ` • ${escapeHtml(event.time)}` : ''}</small></span></button>`;
+}
+
+function openEvent(source, refId) {
+  showTab(source);
+  const attribute = { notes: 'note', lists: 'list', tasks: 'task' }[source];
+  const card = attribute && document.querySelector(`#${source}-tab [data-${attribute}-id="${refId}"]`);
+  if (!card) return;
+  card.scrollIntoView({ block: 'center' });
+  card.classList.add('card-flash');
+  setTimeout(() => card.classList.remove('card-flash'), 1600);
+}
+
+function dayAttributes(date, source) {
+  return `role="button" tabindex="0" onclick="openDay(this,'${date}','${source}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDay(this,'${date}','${source}')}"`;
+}
+
+function weekdayHeaders() {
+  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((_, i, names) => names[(i + calendarWeekStart) % 7]);
+}
+
+function renderMiniCalendar(source) {
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  const today = formatDateISO(new Date());
+  const events = visibleEvents(source);
+  const overdue = calendarEvents.filter(e => e.source === source && e.type === 'task-overdue').length;
+  const blanks = (new Date(year, month, 1).getDay() - calendarWeekStart + 7) % 7;
+  let days = '<div></div>'.repeat(blanks);
+  for (let day = 1; day <= new Date(year, month + 1, 0).getDate(); day++) {
+    const date = formatDateISO(new Date(year, month, day));
+    const types = events.filter(e => e.date === date).map(e => e.type);
+    const marker = types.includes('task-overdue') ? 'has-events has-overdue' : types.some(t => t.endsWith('-due')) ? 'has-events has-due' : types.length ? 'has-events' : '';
+    days += `<div class="mini-cal-day ${date === today ? 'today' : ''} ${marker}" ${dayAttributes(date, source)}>${day}</div>`;
+  }
+  const upcoming = events.filter(e => e.date >= today || e.type === 'task-overdue').slice(0, 4);
+  document.getElementById(`mini-cal-${source}`).innerHTML = `
+    <div class="mini-cal-header"><div class="mini-cal-title">${currentDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</div>
+      <div class="mini-cal-nav"><button aria-label="Previous month" onclick="changeMonth(-1)">◀</button><button onclick="goToToday()">Today</button><button aria-label="Next month" onclick="changeMonth(1)">▶</button></div></div>
+    ${overdue ? `<div class="mini-cal-overdue">⚠️ ${overdue} overdue</div>` : ''}
+    <div class="mini-cal-grid">${weekdayHeaders().map(d => `<div class="mini-cal-dow">${d.slice(0, 2)}</div>`).join('')}${days}</div>
+    <div class="mini-cal-events">${upcoming.map(e => `<div class="mini-cal-event" role="button" tabindex="0" title="${escapeHtml(e.title)}" onclick="openEvent('${e.source}','${e.refId}')" onkeydown="if(event.key==='Enter')openEvent('${e.source}','${e.refId}')"><span class="mini-cal-event-dot" style="background:${eventType(e).color}"></span><span class="mini-cal-event-text">${formatEventDate(e.date)}: ${escapeHtml(e.title)}</span></div>`).join('') || `<div class="mini-cal-empty">No ${{ notes: 'note', lists: 'list', tasks: 'task' }[source]} events</div>`}</div>
+    <button class="mini-cal-link" onclick="showTab('calendar')">View Full Calendar</button>`;
+}
+
+function renderStats() {
+  const items = [...lists, ...taskLists].flatMap(parent => parent.items);
+  const done = items.filter(isItemDone).length;
+  const rate = items.length ? Math.round(done / items.length * 100) : 0;
+  const tiles = [['Notes', notes.length], ['Lists', lists.length], ['Tasks', taskLists.length], ['Items', items.length], ['Done', done], ['Pending', items.length - done], ['Completion', `${rate}%`]];
+  const progress = parent => parent.items.length ? Math.round(parent.items.filter(isItemDone).length / parent.items.length * 100) : 0;
+  document.getElementById('stats-container').innerHTML = `
+    <div class="stats-grid">${tiles.map(([label, value]) => `<div class="stat-tile"><div class="stat-value">${value}</div><div class="stat-label">${label}</div></div>`).join('')}</div>
+    <div class="points-card"><div class="points-card-header"><h3>Progress by list</h3></div>
+    ${[...lists, ...taskLists].map(parent => `<div class="setting-row"><span>${escapeHtml(parent.title)}</span><span>${progress(parent)}%</span></div><div class="stat-bar"><div style="width:${progress(parent)}%"></div></div>`).join('') || '<div class="empty-state">No lists yet</div>'}</div>`;
 }
 
 function renderCalendar() {
@@ -2305,17 +2643,17 @@ function renderCalendar() {
   
   document.getElementById('calendar-month-title').textContent = new Date(year, month).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   
-  const firstDay = new Date(year, month, 1).getDay();
+  const firstDay = (new Date(year, month, 1).getDay() - calendarWeekStart + 7) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const prevMonthDays = new Date(year, month, 0).getDate();
   
   const eventsByDate = {};
-  calendarEvents.forEach(e => {
+  visibleEvents().forEach(e => {
     if (!eventsByDate[e.date]) eventsByDate[e.date] = [];
     eventsByDate[e.date].push(e);
   });
   
-  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="calendar-weekday">${d}</div>`).join('');
+  let html = weekdayHeaders().map(d => `<div class="calendar-weekday">${d}</div>`).join('');
   
   for (let i = firstDay - 1; i >= 0; i--) {
     html += `<div class="calendar-day other-month"><span class="day-number">${prevMonthDays - i}</span></div>`;
@@ -2326,10 +2664,10 @@ function renderCalendar() {
     const isToday = dateStr === todayStr;
     const dayEvents = eventsByDate[dateStr] || [];
     
-    html += `<div class="calendar-day ${isToday ? 'today' : ''} ${dayEvents.length ? 'has-events' : ''}">
+    html += `<div class="calendar-day ${isToday ? 'today' : ''} ${dayEvents.length ? 'has-events' : ''}" ${dayAttributes(dateStr, '')}>
       <span class="day-number">${day}</span>
       <div class="day-events">
-        ${dayEvents.slice(0, 3).map(e => `<div class="day-event" style="background:${escapeHtml(e.color)};color:#fff;">${escapeHtml(e.title)}</div>`).join('')}
+        ${dayEvents.slice(0, 3).map(e => `<div class="day-event" style="background:${eventType(e).color};color:${eventTextColor(eventType(e).color)};">${escapeHtml(e.title)}</div>`).join('')}
         ${dayEvents.length > 3 ? `<div class="day-more">+${dayEvents.length - 3} more</div>` : ''}
       </div>
     </div>`;
@@ -2345,12 +2683,14 @@ function renderCalendar() {
   renderIcalSources();
   renderColorSettings();
   renderOverdueBanner();
+  ['notes', 'lists', 'tasks'].forEach(renderMiniCalendar);
+  renderStats();
 }
 
 function renderUpcomingEvents() {
   const container = document.getElementById('upcoming-events');
   const todayStr = formatDateISO(new Date());
-  const upcoming = calendarEvents.filter(e => e.date >= todayStr).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+  const upcoming = visibleEvents().filter(e => e.date >= todayStr && !/(created|edited)$/.test(e.type)).slice(0, 6);
   
   if (upcoming.length === 0) {
     container.innerHTML = '<div class="mini-cal-empty">No upcoming events</div>';
@@ -2359,10 +2699,10 @@ function renderUpcomingEvents() {
   
   container.innerHTML = upcoming.map(e => `
     <div class="upcoming-event">
-      <div class="upcoming-event-dot" style="background:${escapeHtml(e.color)}"></div>
+      <div class="upcoming-event-dot" style="background:${eventType(e).color}"></div>
       <div class="upcoming-event-content">
         <div class="upcoming-event-title">${escapeHtml(e.title)}</div>
-        <div class="upcoming-event-time">${formatEventDate(e.date)}</div>
+        <div class="upcoming-event-time">${formatEventDate(e.date)}${e.time ? ` • ${escapeHtml(e.time)}` : ''}</div>
       </div>
     </div>
   `).join('');
@@ -2382,26 +2722,27 @@ function renderIcalSources() {
       </div>
       <button class="btn btn-sm btn-danger" onclick="removeIcalSource(${i})">×</button>
     </div>
-  `).join('');
+  `).join('') + '<button class="btn btn-sm btn-secondary" onclick="refreshIcal()">Refresh All</button>';
 }
 
 function renderColorSettings() {
-  const container = document.getElementById('color-settings');
-  const colorTypes = [
-    { key: 'note-created', label: 'Note Created' },
-    { key: 'note-edited', label: 'Note Edited' },
-    { key: 'list-due', label: 'List Due' },
-    { key: 'task-due', label: 'Task Due' },
-    { key: 'task-overdue', label: 'Overdue' },
-    { key: 'imported', label: 'Imported' }
-  ];
-  
-  container.innerHTML = colorTypes.map(t => `
+  document.getElementById('color-settings').innerHTML = eventTypes.map(t => `
     <div class="color-row">
-      <span class="color-label"><span class="color-preview" style="background:${eventColors[t.key]}"></span>${t.label}</span>
-      <input type="color" class="color-input" value="${eventColors[t.key]}" onchange="updateColor('${t.key}', this.value)">
+      <span class="color-label">${t.label}</span>
+      <span class="color-controls"><input type="color" class="color-input" aria-label="${t.label} color" value="${t.color}" onchange="updateColor('${t.key}', this.value)">
+      <input type="checkbox" aria-label="Show ${t.label}" ${t.show ? 'checked' : ''} onchange="toggleEventType('${t.key}', this.checked)"></span>
     </div>
   `).join('');
+}
+
+function toggleEventType(key, show) {
+  eventTypes.find(t => t.key === key).show = show;
+  renderCalendar();
+}
+
+function setWeekStart(value) {
+  calendarWeekStart = Number(value);
+  renderCalendar();
 }
 
 function renderOverdueBanner() {
@@ -2416,17 +2757,19 @@ function renderOverdueBanner() {
 }
 
 function updateColor(key, value) {
-  eventColors[key] = value;
+  eventTypes.find(t => t.key === key).color = value;
   renderCalendar();
   showToast('Color updated!');
 }
 
 function changeMonth(delta) {
+  closePop();
   currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + delta, 1);
   renderCalendar();
 }
 
 function goToToday() {
+  closePop();
   currentDate = new Date();
   renderCalendar();
 }
@@ -2436,22 +2779,67 @@ function importIcal() {
   const name = document.getElementById('ical-name').value.trim() || 'Imported Calendar';
   if (!url) { showToast('Please enter a calendar URL'); return; }
   if (!isSafeUrl(url) && !/^webcals?:\/\/[^\s]+$/i.test(url)) { showToast('Please enter a valid http, https or webcal URL'); return; }
-  icalSources.push({ name, url, status: 'synced' });
+  icalSources.push({ name, events: [{ day: 8, title: `Sample event (${name})`, time: '09:00' }, { day: 18, title: `Another sample event (${name})`, time: '15:00' }] });
   document.getElementById('ical-url').value = '';
   document.getElementById('ical-name').value = '';
-  renderIcalSources();
-  showToast(`Imported "${name}"!`);
+  renderCalendar();
+  showToast(`Added sample events for "${name}"`);
 }
 
 function removeIcalSource(index) {
   const name = icalSources[index].name;
   icalSources.splice(index, 1);
-  renderIcalSources();
+  renderCalendar();
   showToast(`Removed "${name}"`);
 }
 
 function toggleCalendarSettings() {
-  showToast('Settings panel opens in the real dashboard!');
+  const panel = document.getElementById('calendar-settings');
+  panel.hidden = !panel.hidden;
+}
+
+function refreshIcal() {
+  renderCalendar();
+  showToast('Calendars refreshed!');
+}
+
+function foldIcalLine(line) {
+  const encoder = new TextEncoder();
+  let out = '';
+  let size = 0;
+  for (const char of line) {
+    const bytes = encoder.encode(char).length;
+    if (size + bytes > 74) { out += '\r\n '; size = 1; }
+    out += char;
+    size += bytes;
+  }
+  return out;
+}
+
+function buildIcal(events) {
+  const escapeIcal = text => text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JotTick//Demo//EN'];
+  events.forEach(e => {
+    const start = new Date(`${e.date}T${e.time || '00:00'}:00`);
+    const end = new Date(start);
+    if (e.time) end.setHours(end.getHours() + 1);
+    else end.setDate(end.getDate() + 1);
+    const day = d => formatDateISO(d).replace(/-/g, '');
+    const value = d => e.time ? `:${day(d)}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00` : `;VALUE=DATE:${day(d)}`;
+    lines.push('BEGIN:VEVENT', `UID:${generateId()}@jottick.com`, `DTSTAMP:${stamp}`, `DTSTART${value(start)}`, `DTEND${value(end)}`, `SUMMARY:${escapeIcal(e.title)}`, 'END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.map(foldIcalLine).join('\r\n') + '\r\n';
+}
+
+function exportIcal() {
+  const name = document.getElementById('export-name').value.trim().replace(/[^\w -]/g, '') || 'jottick';
+  const events = visibleEvents();
+  if (exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl = URL.createObjectURL(new Blob([buildIcal(events)], { type: 'text/calendar' }));
+  document.getElementById('export-result').innerHTML = `<a class="download-link" href="${exportUrl}" download="${escapeHtml(name)}.ics">⬇️ Download ${escapeHtml(name)}.ics</a>`;
+  showToast(`Exported ${events.length} events!`);
 }
 
 function formatDateISO(date) {
@@ -2470,7 +2858,6 @@ function formatEventDate(dateStr) {
 
 function renderAll() { renderNotes(); renderLists(); renderTasks(); renderKanban(); renderCalendar(); renderPoints(); }
 
-// Points System Functions
 function renderPoints() {
   renderLeaderboard();
   renderPrizes();
@@ -2478,6 +2865,73 @@ function renderPoints() {
   renderPointsHistory();
   renderUsersList();
   updateUserSelect();
+  renderPointsSettings();
+}
+
+function renderPointsSettings() {
+  const labels = { enabled: 'Enable Points System', lists: 'Show points on list items', tasks: 'Show points on task items', selfClaim: 'Allow self claim', leaderboard: 'Show leaderboard', history: 'Show history' };
+  document.getElementById('points-settings').innerHTML = Object.entries(labels).map(([key, label]) => `
+    <label class="setting-row"><span>${label}</span><input type="checkbox" ${pointsSettings[key] ? 'checked' : ''} onchange="setPointsSetting('${key}', this.checked)"></label>`).join('');
+  document.querySelector('.leaderboard-card').style.display = pointsSettings.leaderboard ? '' : 'none';
+  document.querySelector('.history-card').style.display = pointsSettings.history ? '' : 'none';
+}
+
+function setPointsSetting(key, value) {
+  pointsSettings[key] = value;
+  refreshPointsUsers();
+}
+
+function refreshPointsUsers() {
+  renderPoints();
+  renderLists();
+  renderTasks();
+}
+
+function openRedeem(btn, prizeId) {
+  const prize = pointsPrizes.find(p => p.id === prizeId);
+  openPop(btn, `<div class="pop-title">Redeem ${escapeHtml(prize.name)}</div><div class="pop-stack">
+    <select id="redeem-user" aria-label="Redeem for">${userOptions('Select user...', true)}</select>
+    <button class="btn btn-sm" onclick="redeemPrize('${prizeId}')">Redeem for ${prize.cost} pts</button></div>`);
+}
+
+function redeemPrize(prizeId) {
+  const prize = pointsPrizes.find(p => p.id === prizeId);
+  const userId = document.getElementById('redeem-user').value;
+  if (!userId) { showToast('Please select a user'); return; }
+  const user = pointsUsers[userId];
+  if (user.points < prize.cost) { showToast(`Not enough points. Need ${prize.cost}, have ${user.points}`); return; }
+  prize.redeemed += 1;
+  changePoints(userId, -prize.cost, `Redeemed: ${prize.name}`);
+  closePop();
+  renderPoints();
+  showToast(`${user.name} redeemed ${prize.name}!`);
+}
+
+function openAward(btn, achievementId) {
+  const ach = pointsAchievements.find(a => a.id === achievementId);
+  const rows = Object.entries(pointsUsers).map(([id, user]) => {
+    const has = userAchievements[id].includes(achievementId);
+    return `<div class="pop-row"><span>${escapeHtml(user.name)}</span><button class="btn btn-sm ${has ? 'btn-danger' : ''}" onclick="toggleAward('${achievementId}','${id}')">${has ? 'Revoke' : 'Award'}</button></div>`;
+  });
+  openPop(btn, `<div class="pop-title">${escapeHtml(ach.name)}</div><div class="pop-stack">${rows.join('') || 'No users yet.'}</div>`);
+}
+
+function toggleAward(achievementId, userId) {
+  const ach = pointsAchievements.find(a => a.id === achievementId);
+  const has = userAchievements[userId].includes(achievementId);
+  if (has) userAchievements[userId] = userAchievements[userId].filter(id => id !== achievementId);
+  else userAchievements[userId].push(achievementId);
+  closePop();
+  renderPoints();
+  showToast(has ? `Revoked "${ach.name}" from ${pointsUsers[userId].name}` : `🏆 ${pointsUsers[userId].name} earned "${ach.name}"!`);
+}
+
+function resetUserPoints(userId) {
+  const user = pointsUsers[userId];
+  if (!confirm(`Reset points for ${user.name}?`)) return;
+  if (user.points) changePoints(userId, -user.points, 'Points reset');
+  renderPoints();
+  showToast('Points reset');
 }
 
 function renderLeaderboard() {
@@ -2493,7 +2947,7 @@ function renderLeaderboard() {
     const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'other';
     const achievements = (userAchievements[id] || []).map(aid => {
       const ach = pointsAchievements.find(a => a.id === aid);
-      return ach ? '🏅' : '';
+      return ach ? `<span title="${escapeHtml(ach.name)}">🏅</span>` : '';
     }).join('');
     return `
       <div class="leaderboard-item">
@@ -2516,15 +2970,18 @@ function renderPrizes() {
     container.innerHTML = '<div class="empty-state">No prizes yet. Add one above!</div>';
     return;
   }
+  const stock = prize => prize.quantity === -1 ? 'Unlimited' : `${prize.quantity - prize.redeemed} left`;
   container.innerHTML = pointsPrizes.map(prize => `
     <div class="prize-item">
       <div class="prize-icon">🎁</div>
       <div class="prize-info">
         <div class="prize-name">${escapeHtml(prize.name)}</div>
         <div class="prize-desc">${escapeHtml(prize.description || '')}</div>
+        <div class="achievement-threshold">${stock(prize)}</div>
       </div>
       <div class="prize-cost">⭐ ${escapeHtml(prize.cost)}</div>
-      <button class="btn btn-sm btn-danger" onclick="deletePrize('${prize.id}')">×</button>
+      <div class="row-actions"><button class="btn btn-sm" ${prize.quantity !== -1 && prize.redeemed >= prize.quantity ? 'disabled' : ''} onclick="openRedeem(this,'${prize.id}')">Redeem</button>
+      <button class="btn btn-sm btn-danger" aria-label="Delete prize" onclick="deletePrize('${prize.id}')">×</button></div>
     </div>
   `).join('');
 }
@@ -2543,7 +3000,8 @@ function renderAchievements() {
         <div class="achievement-desc">${escapeHtml(ach.description || '')}</div>
         <div class="achievement-threshold">${ach.points_threshold > 0 ? 'Auto @ ' + ach.points_threshold + ' pts' : 'Manual award'}</div>
       </div>
-      <button class="btn btn-sm btn-danger" onclick="deleteAchievement('${ach.id}')">×</button>
+      <div class="row-actions"><button class="btn btn-sm" onclick="openAward(this,'${ach.id}')">Award</button>
+      <button class="btn btn-sm btn-danger" aria-label="Delete achievement" onclick="deleteAchievement('${ach.id}')">×</button></div>
     </div>
   `).join('');
 }
@@ -2581,7 +3039,8 @@ function renderUsersList() {
         <div class="user-name">${escapeHtml(user.name)}</div>
       </div>
       <div class="user-points">⭐ ${user.points}</div>
-      <button class="btn btn-sm btn-danger" onclick="deletePointsUser('${id}')">×</button>
+      <div class="row-actions"><button class="btn btn-sm btn-secondary" onclick="resetUserPoints('${id}')">Reset</button>
+      <button class="btn btn-sm btn-danger" aria-label="Delete user" onclick="deletePointsUser('${id}')">×</button></div>
     </div>
   `).join('');
 }
@@ -2622,7 +3081,7 @@ function addPointsUser() {
   pointsUsers[id] = { name, points: 0, lifetime_points: 0 };
   userAchievements[id] = [];
   document.getElementById('new-user-name').value = '';
-  renderPoints();
+  refreshPointsUsers();
   showToast('User added!');
 }
 
@@ -2631,7 +3090,7 @@ function deletePointsUser(id) {
     delete pointsUsers[id];
     delete userAchievements[id];
     pointsHistory = pointsHistory.filter(h => h.user_id !== id);
-    renderPoints();
+    refreshPointsUsers();
     showToast('User deleted');
   }
 }
@@ -2641,7 +3100,9 @@ function addPrize() {
   const cost = parseInt(document.getElementById('prize-cost').value) || 100;
   const description = document.getElementById('prize-desc').value.trim();
   if (!name) { showToast('Please enter a prize name'); return; }
-  pointsPrizes.push({ id: generateId(), name, cost, description });
+  const quantity = parseInt(document.getElementById('prize-quantity').value);
+  pointsPrizes.push({ id: generateId(), name, cost, description, quantity: quantity > 0 ? quantity : -1, redeemed: 0 });
+  document.getElementById('prize-quantity').value = '';
   document.getElementById('prize-name').value = '';
   document.getElementById('prize-cost').value = '100';
   document.getElementById('prize-desc').value = '';
@@ -2690,21 +3151,10 @@ function quickAddPoints() {
   if (!userId) { showToast('Please select a user'); return; }
   if (amount <= 0) { showToast('Please enter a positive amount'); return; }
 
-  pointsUsers[userId].points += amount;
-  pointsUsers[userId].lifetime_points += amount;
-  pointsHistory.unshift({
-    id: generateId(),
-    user_id: userId,
-    user_name: pointsUsers[userId].name,
-    amount: amount,
-    reason: reason || 'Points added',
-    timestamp: new Date().toISOString()
-  });
-
-  checkAutoAchievements(userId);
+  const message = changePoints(userId, amount, reason || 'Points added');
   document.getElementById('action-reason').value = '';
   renderPoints();
-  showToast(`+${amount} points to ${pointsUsers[userId].name}!`);
+  showToast(message);
 }
 
 function quickRemovePoints() {
@@ -2714,16 +3164,7 @@ function quickRemovePoints() {
   if (!userId) { showToast('Please select a user'); return; }
   if (amount <= 0) { showToast('Please enter a positive amount'); return; }
 
-  pointsUsers[userId].points = Math.max(0, pointsUsers[userId].points - amount);
-  pointsHistory.unshift({
-    id: generateId(),
-    user_id: userId,
-    user_name: pointsUsers[userId].name,
-    amount: -amount,
-    reason: reason || 'Points removed',
-    timestamp: new Date().toISOString()
-  });
-
+  changePoints(userId, -amount, reason || 'Points removed');
   document.getElementById('action-reason').value = '';
   renderPoints();
   showToast(`-${amount} points from ${pointsUsers[userId].name}`);
@@ -2731,15 +3172,9 @@ function quickRemovePoints() {
 
 function checkAutoAchievements(userId) {
   const user = pointsUsers[userId];
-  if (!user) return;
-
-  pointsAchievements.forEach(ach => {
-    if (ach.points_threshold > 0 && user.lifetime_points >= ach.points_threshold) {
-      if (!userAchievements[userId].includes(ach.id)) {
-        userAchievements[userId].push(ach.id);
-        showToast(`🏆 ${user.name} earned "${ach.name}"!`);
-      }
-    }
+  return pointsAchievements.filter(ach => ach.points_threshold > 0 && user.lifetime_points >= ach.points_threshold && !userAchievements[userId].includes(ach.id)).map(ach => {
+    userAchievements[userId].push(ach.id);
+    return ach.name;
   });
 }
 let assistUserDevices = {};
@@ -2804,7 +3239,11 @@ function renderAssist() {
   document.getElementById('pending-reminders').innerHTML = '<div class="assist-empty">No pending Assist reminders</div>';
 }
 
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeImageModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeImageModal(); closePop(); } });
+document.addEventListener('mousedown', (e) => {
+  const pop = document.getElementById('popover');
+  if (pop.anchor && !pop.contains(e.target) && !pop.anchor.contains(e.target)) closePop();
+});
 </script>
 
 </body>
