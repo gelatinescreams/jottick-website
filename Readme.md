@@ -6,17 +6,17 @@
 
 The source for [jottick.com](https://jottick.com), the project website for JotTick: a notes, checklists, tasks, calendar and points integration for Home Assistant.
 
-The site is a single static page with an interactive, in browser demo of the JotTick dashboard. Nothing is saved: every change lives only in your browser tab and resets when you reload.
+The site is a static page that runs the real JotTick 2.0 sidebar page in your browser, talking to a pretend Home Assistant. Nothing is saved: every change lives only in your browser tab and resets when you reload.
+
+The demo of the classic 1.6 dashboard is still there at `classic.html`.
 
 ## JotTick
 
-The integration itself lives at [github.com/gelatinescreams/JotTick](https://github.com/gelatinescreams/JotTick). Installation steps, documentation and the changelog are all there. The current release is 1.6.1.
+The integration itself lives at [github.com/gelatinescreams/JotTick](https://github.com/gelatinescreams/JotTick). Installation steps, documentation and the changelog are all there. The current release is 2.0.0.
 
 ## Run locally
 
-No build step or server is needed. Clone the repo and open `index.html` in any modern browser.
-
-If you prefer to serve it, any static file server works, for example:
+No build step is needed, but the page uses JavaScript modules, so open it through a small web server instead of straight from the file. Any static file server works, for example:
 
 ```
 python3 -m http.server 8000
@@ -26,7 +26,11 @@ Then visit http://localhost:8000.
 
 ## Files
 
-* `index.html`: the whole site, including styles and the demo script
+* `index.html`: the page, with the pretend Home Assistant sidebar
+* `panel/`: a copy of `custom_components/jottick/frontend/` from the integration. Copy it over again whenever the integration's frontend changes
+* `demo/backend.js`: the pretend Home Assistant. It answers the same service calls the integration does, keeps the sample data in memory and shows phone notifications on screen
+* `demo/main.js`: starts the demo
+* `classic.html`: the old demo of the classic dashboard
 * `logo.png`, `logo_readme.png`, favicons and touch icons: images used by the page and link previews
 * `CNAME`: custom domain for GitHub Pages
 
