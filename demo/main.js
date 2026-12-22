@@ -2,6 +2,12 @@ import "../panel/jottick-panel.js";
 import { DemoBackend, makeHass, installFetch } from "./backend.js";
 import { renderTodo, todoAction, renderCalendar, calendarAction, renderOverview, renderSettings, ASSIST_EXAMPLES } from "./ha.js";
 
+try {
+  localStorage.removeItem("jottick-ui");
+} catch (err) {
+  console.debug(err);
+}
+
 const backend = new DemoBackend();
 await backend.seed();
 installFetch(backend);
