@@ -37,8 +37,9 @@
     .sidebar .top { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; font-size: 20px; border-bottom: 1px solid rgba(225, 225, 225, .12); }
     .sidebar .top svg { width: 28px; height: 28px; }
     .nav { display: flex; flex-direction: column; padding: 4px 8px; gap: 2px; }
-    .nav div { display: flex; align-items: center; gap: 16px; height: 44px; padding: 0 12px; border-radius: 8px; color: #c8c8c8; font-size: 14px; }
-    .nav div.active { background: rgba(3, 169, 244, .16); color: #03a9f4; font-weight: 500; }
+    .nav a { display: flex; text-decoration: none; cursor: pointer; align-items: center; gap: 16px; height: 44px; padding: 0 12px; border-radius: 8px; color: #c8c8c8; font-size: 14px; }
+    .nav a:hover { background: rgba(255, 255, 255, .06); }
+    .nav a.active { background: rgba(3, 169, 244, .16); color: #03a9f4; font-weight: 500; }
     .nav .ico { width: 24px; text-align: center; }
     .sidebar .bottom { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid rgba(225, 225, 225, .12); font-size: 14px; }
     .avatar { width: 32px; height: 32px; border-radius: 50%; background: #03a9f4; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 600; }
@@ -68,11 +69,100 @@
     .phone .t { font-weight: 600; margin-top: 4px; }
     .phone .m { color: #ccc; margin-top: 2px; white-space: pre-wrap; max-height: 80px; overflow: hidden; }
     .scrim { display: none; }
+    .phone-actions { display: flex; gap: 8px; margin-top: 8px; }
+    .phone-actions:empty { display: none; }
+    .phone-actions button { flex: 1; background: #3a3a3a; color: #8ecbff; border: none; border-radius: 10px; padding: 8px; font: inherit; cursor: pointer; }
+    .site-toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 160%); background: #323232; color: #fff; padding: 12px 16px; border-radius: 8px; max-width: calc(100vw - 32px); transition: transform .2s; z-index: 60; }
+    .site-toast.show { transform: translate(-50%, 0); }
+    .ha-view { height: 100%; overflow-y: auto; }
+    .ha-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 16px; background: #111; border-bottom: 1px solid rgba(225, 225, 225, .12); }
+    .ha-head h1 { font-size: 20px; font-weight: 400; margin: 0; }
+    .ha-menu { display: none; background: none; border: none; color: inherit; font-size: 22px; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+    .ha-spacer { flex: 1; }
+    .ha-body { padding: 16px; max-width: 1200px; margin: 0 auto; }
+    .ha-card { background: #1c1c1c; border: 1px solid rgba(225, 225, 225, .12); border-radius: 12px; padding: 16px; }
+    .ha-card h2 { font-size: 18px; font-weight: 500; margin: 0 0 12px; }
+    .ha-hint { color: #9b9b9b; font-size: 13px; line-height: 1.5; }
+    .ha-hint code, td code { font-size: 12px; color: #c5e1ef; word-break: break-all; }
+    .muted { color: #9b9b9b; }
+    .ha-btn { min-height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid rgba(225, 225, 225, .2); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    .ha-btn.primary { background: #03a9f4; border-color: #03a9f4; color: #fff; }
+    .ha-btn.danger { color: #ef5350; border-color: #ef5350; }
+    .ha-link { background: none; border: none; color: #4fc3f7; font: inherit; cursor: pointer; padding: 8px 0; }
+    .ha-input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(225, 225, 225, .2); background: #202020; color: inherit; font: inherit; }
+    .chip { min-height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid rgba(225, 225, 225, .2); background: #1c1c1c; color: inherit; font: inherit; cursor: pointer; }
+    .chip.active { background: #03a9f4; border-color: #03a9f4; color: #fff; }
+    .todo-layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .todo-side { display: flex; flex-direction: column; gap: 4px; }
+    .todo-layout > *, .cal-layout > *, .two > * { min-width: 0; }
+    .ha-view { overflow-x: hidden; }
+    .ha-table { display: block; overflow-x: auto; }
+    .todo-pick { display: flex; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: none; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; align-items: center; }
+    .todo-pick.active { background: rgba(3, 169, 244, .16); color: #03a9f4; }
+    .todo-pick .cnt { color: #9b9b9b; }
+    .todo-add { display: flex; gap: 8px; margin-bottom: 8px; }
+    .todo-add input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(225, 225, 225, .2); background: #202020; color: inherit; font: inherit; }
+    .todo-card h3 { font-size: 14px; font-weight: 500; margin: 16px 0 4px; display: flex; align-items: center; gap: 8px; }
+    .todo-list { list-style: none; margin: 0; padding: 0; }
+    .todo-row { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+    .todo-row input { width: 20px; height: 20px; accent-color: #03a9f4; }
+    .todo-row.done .todo-text span { text-decoration: line-through; color: #9b9b9b; }
+    .todo-text { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: none; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 6px 0; }
+    .todo-text small { color: #9b9b9b; font-size: 12px; }
+    .todo-text small.late { color: #ef5350; }
+    .cal-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+    .cal-side h3 { font-size: 14px; margin: 0 0 8px; }
+    .cal-pick { display: flex; align-items: center; gap: 8px; min-height: 36px; font-size: 14px; cursor: pointer; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; display: inline-block; }
+    .cal-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .cal-nav h2 { flex: 1; text-align: center; margin: 0; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+    .cal-dow { text-align: center; font-size: 12px; color: #9b9b9b; padding: 4px 0; }
+    .cal-cell { min-height: 96px; background: #161616; border-radius: 6px; padding: 4px; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+    .cal-cell.other { opacity: .5; }
+    .cal-cell .num { font-size: 12px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+    .cal-cell.today .num { background: #03a9f4; color: #fff; border-radius: 50%; }
+    .cal-chip { border: none; border-radius: 4px; color: #111; font-size: 11px; padding: 1px 4px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; font-family: inherit; }
+    .cal-cell .more { font-size: 11px; color: #9b9b9b; }
+    .sec { font-size: 16px; font-weight: 500; margin: 8px 0; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin-bottom: 16px; }
+    .tile { display: flex; align-items: center; gap: 12px; padding: 12px; }
+    .tile-ico { width: 40px; height: 40px; border-radius: 50%; background: rgba(3, 169, 244, .16); display: flex; align-items: center; justify-content: center; font-size: 18px; flex: none; }
+    .tile-name { font-size: 13px; color: #9b9b9b; }
+    .tile-state { font-size: 18px; font-weight: 500; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .agenda { list-style: none; padding: 0; margin: 0; }
+    .agenda li { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid rgba(225, 225, 225, .08); }
+    .agenda .swatch { margin-top: 4px; }
+    .agenda .when { width: 110px; flex: none; font-size: 14px; }
+    .crumbs { color: #9b9b9b; font-size: 14px; margin-bottom: 12px; }
+    .tabs-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .dev-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+    .dev-head h2 { margin: 0; }
+    .ha-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+    .ha-table th, .ha-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(225, 225, 225, .08); vertical-align: top; }
+    .ha-table th { color: #9b9b9b; font-weight: 500; }
+    .site-scrim { position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 70; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .site-dialog { background: #1c1c1c; border-radius: 16px; width: min(480px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 20px; }
+    .site-dialog h2 { margin: 0 0 12px; font-size: 18px; font-weight: 500; }
+    .site-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+    .site-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 14px; color: #9b9b9b; }
+    .site-dialog.assist { width: min(560px, 100%); }
+    .assist-log { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; margin-bottom: 12px; }
+    .bubble { padding: 10px 14px; border-radius: 14px; max-width: 85%; line-height: 1.4; font-size: 14px; }
+    .bubble.them { background: #2a2a2a; align-self: flex-start; }
+    .bubble.me { background: #03a9f4; color: #fff; align-self: flex-end; }
+    .assist-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .assist-form { display: flex; gap: 8px; }
     @media (max-width: 869px) {
       .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 40; transform: translateX(-100%); transition: transform .2s ease; }
       .sidebar.open { transform: none; }
       .scrim.open { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .5); z-index: 39; }
       .strip .hide-small { display: none; }
+      .ha-menu { display: inline-flex; align-items: center; justify-content: center; }
+      .todo-layout, .cal-layout { grid-template-columns: 1fr; }
+      .cal-cell { min-height: 56px; }
+      .cal-chip { font-size: 0; height: 6px; padding: 0; }
     }
   </style>
 </head>
@@ -93,25 +183,28 @@
         Home Assistant
       </div>
       <div class="nav">
-        <div><span class="ico">🏠</span>Overview</div>
-        <div><span class="ico">⚡</span>Energy</div>
-        <div><span class="ico">🗺️</span>Map</div>
-        <div><span class="ico">📅</span>Calendar</div>
-        <div class="active"><span class="ico">📝</span>JotTick</div>
-        <div><span class="ico">✅</span>To do lists</div>
-        <div><span class="ico">📊</span>History</div>
-        <div><span class="ico">⚙️</span>Settings</div>
+        <a href="#/ha/overview" data-view="overview"><span class="ico">🏠</span>Overview</a>
+        <a href="#" data-stub="energy"><span class="ico">⚡</span>Energy</a>
+        <a href="#" data-stub="map"><span class="ico">🗺️</span>Map</a>
+        <a href="#/ha/calendar" data-view="calendar"><span class="ico">📅</span>Calendar</a>
+        <a href="#/lists" data-view="jottick" class="active"><span class="ico">📝</span>JotTick</a>
+        <a href="#/ha/todo" data-view="todo"><span class="ico">✅</span>To do lists</a>
+        <a href="#" data-stub="history"><span class="ico">📊</span>History</a>
+        <a href="#" data-assist><span class="ico">💬</span>Assist</a>
+        <a href="#/ha/settings" data-view="settings"><span class="ico">⚙️</span>Settings</a>
       </div>
       <div class="bottom"><span class="avatar">D</span>Demo User</div>
     </nav>
     <div class="scrim" id="scrim"></div>
-    <main id="main"></main>
+    <main id="main"><div id="ha-view" class="ha-view" hidden></div></main>
   </div>
   <div class="phone" id="phone" role="status" aria-live="polite">
     <div class="who">📱 <span id="phone-who"></span> · JotTick · now</div>
     <div class="t" id="phone-title"></div>
     <div class="m" id="phone-msg"></div>
+    <div class="phone-actions" id="phone-actions"></div>
   </div>
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite"></div>
   <script type="module" src="demo/main.js"></script>
 </body>
 </html>

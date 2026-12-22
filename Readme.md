@@ -29,7 +29,9 @@ Then visit http://localhost:8000.
 * `index.html`: the page, with the pretend Home Assistant sidebar
 * `panel/`: a copy of `custom_components/jottick/frontend/` from the integration. Copy it over again whenever the integration's frontend changes
 * `demo/backend.js`: the pretend Home Assistant. It answers the same service calls the integration does, keeps the sample data in memory and shows phone notifications on screen
-* `demo/main.js`: starts the demo
+* `demo/main.js`: starts the demo and handles the pretend Home Assistant sidebar, Assist and the phone popup
+* `demo/ha.js`: the pretend Home Assistant pages that show what JotTick adds outside its own page: To do lists, Calendar, an Overview dashboard and Settings with the JotTick device and actions
+* `demo/services.json`: the JotTick actions, made from the integration's `services.yaml`
 * `classic.html`: the old demo of the classic dashboard
 * `logo.png`, `logo_readme.png`, favicons and touch icons: images used by the page and link previews
 * `CNAME`: custom domain for GitHub Pages

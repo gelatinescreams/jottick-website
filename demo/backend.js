@@ -57,6 +57,8 @@ export class DemoBackend {
     this.media = new Map();
     this.ics = new Map();
     this.onNotify = () => {};
+    this.onOpen = () => {};
+    this.onSnooze = () => {};
     this.data = null;
   }
 
@@ -152,13 +154,14 @@ export class DemoBackend {
         { id: "a2", name: "Helper", description: "Given by hand", points_threshold: 0 },
       ],
       user_achievements: { [you]: [{ achievement_id: "a1", awarded_at: ago(20), awarded_by: "auto" }], [alex]: [{ achievement_id: "a1", awarded_at: ago(5), awarded_by: "auto" }, { achievement_id: "a2", awarded_at: ago(4), awarded_by: "You" }] },
-      reminders: { [groceries]: { targets: "notify.mobile_app_demo_phone", interval: "2 hours", days: "every_day", start: "08:00", end: "20:00", type: "checklist", custom_title: "", custom_message: "", last_sent: "" } },
+      reminders: { [groceries]: { targets: "notify.mobile_app_demo_phone", interval: "2 hours", days: "every_day", start: "00:00", end: "23:59", type: "checklist", custom_title: "", custom_message: "", last_sent: "" } },
       recurring: { [chores]: { type: "checklist", days: "weekdays", reset_times: ["06:00"], monthly_day: 1, yearly_month: 1, yearly_day: 1 } },
       scheduled_notes: { s1: { note_id: welcome, title: "Welcome to the JotTick 2.0 demo 👋", message: "Hello from the demo", targets: "notify.mobile_app_demo_phone", scheduled_time: new Date(Date.now() + 2 * 3600000).toISOString(), auto_delete: false } },
       user_devices: { demo: { name: "Demo User", device: "notify.mobile_app_demo_phone" } },
       aliases: { mom: "notify.mobile_app_demo_phone", kitchen: "notify.mobile_app_kitchen_tablet" },
       settings: { ...DEFAULT_SETTINGS },
     };
+    setTimeout(() => this.tick(), 12000);
     setInterval(() => this.tick(), 15000);
   }
 
@@ -254,14 +257,175 @@ export class DemoBackend {
     return Number(this.data.settings[kind === "task" ? "points_default_task_item" : "points_default_list_item"]) || 0;
   }
 
-  notify(targets, title, message) {
+  notify(targets, title, message, actions = []) {
     const names = String(targets || "").split(",").map((t) => NOTIFIERS.find((n) => n.service === t.trim())?.name || t.trim()).filter(Boolean);
-    this.onNotify(names.join(", ") || "phone", title, message);
+    this.onNotify(names.join(", ") || "phone", title, message, actions);
+  }
+
+  openItems(kind, parent) {
+    const out = [];
+    this.walk(parent.items, (it) => {
+      if (kind === "task" ? it.status !== "completed" : !it.completed) out.push(it.text);
+    });
+    return out;
+  }
+
+  sendReminder(id, force = false) {
+    const config = this.data.reminders[id];
+    if (!config) return false;
+    const kind = config.type === "task" ? "task" : "checklist";
+    const parent = (kind === "task" ? this.data.tasks : this.data.checklists).find((p) => p.id === id);
+    if (!parent) return false;
+    const open = this.openItems(kind, parent);
+    if (!open.length && !force) return false;
+    this.notify(config.targets, config.custom_title || parent.title, config.custom_message || open.slice(0, 8).map((t) => `• ${t}`).join("\n") || "Nothing open", [
+      { label: "Open", run: () => this.onOpen(kind === "task" ? `tasks/${id}` : `lists/${id}`) },
+      { label: "Snooze", run: () => { config.last_sent = nowIso(); this.changed(); this.onSnooze(parent.title, config.interval); } },
+    ]);
+    config.last_sent = nowIso();
+    return true;
+  }
+
+  sensors() {
+    const D = this.data;
+    let total = 0;
+    let done = 0;
+    let overdue = 0;
+    const today = ymd(new Date());
+    for (const [kind, list] of [["checklist", D.checklists], ["task", D.tasks]]) {
+      for (const p of list) {
+        this.walk(p.items, (it) => {
+          total += 1;
+          const isDone = kind === "task" ? it.status === "completed" : !!it.completed;
+          if (isDone) done += 1;
+          else if (it.dueDate && it.dueDate < today) overdue += 1;
+        });
+      }
+    }
+    return [
+      { id: "sensor.jottick_total_notes", name: "Total Notes", state: D.notes.length, icon: "📝" },
+      { id: "sensor.jottick_total_checklists", name: "Total Checklists", state: D.checklists.length, icon: "☑️" },
+      { id: "sensor.jottick_total_tasks", name: "Total Tasks", state: D.tasks.length, icon: "📋" },
+      { id: "sensor.jottick_total_items", name: "Total Items", state: total, icon: "🔢" },
+      { id: "sensor.jottick_completed_items", name: "Completed Items", state: done, icon: "✅" },
+      { id: "sensor.jottick_pending_items", name: "Pending Items", state: total - done, icon: "⏳" },
+      { id: "sensor.jottick_completion_rate", name: "Completion Rate", state: total ? Math.round((done / total) * 1000) / 10 : 0, unit: "%", icon: "📈" },
+      { id: "sensor.jottick_overdue_items", name: "Overdue Items", state: overdue, icon: "⚠️" },
+      { id: "sensor.jottick_imported_events", name: "Imported Events", state: D.imported_events.length, icon: "📥" },
+    ];
+  }
+
+  calendars() {
+    const D = this.data;
+    const local = (iso) => (iso ? ymd(new Date(iso)) : "");
+    const cals = [
+      { id: "calendar.jottick_note_created", name: "Note Created", color: "#9CCAEB", events: D.notes.map((n) => ({ title: `Created: ${n.title}`, date: local(n.createdAt) })) },
+      { id: "calendar.jottick_note_edited", name: "Note Edited", color: "#6BA5D4", events: D.notes.filter((n) => local(n.updatedAt) !== local(n.createdAt)).map((n) => ({ title: `Edited: ${n.title}`, date: local(n.updatedAt) })) },
+      { id: "calendar.jottick_note_reminders", name: "Note Reminders", color: "#F7A700", events: Object.values(D.scheduled_notes).map((s) => { const d = new Date(s.scheduled_time); return { title: s.title, date: ymd(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}` }; }) },
+      { id: "calendar.jottick_list_created", name: "List Created", color: "#99C66D", events: D.checklists.map((c) => ({ title: `Created: ${c.title}`, date: local(c.createdAt) })) },
+      { id: "calendar.jottick_list_edited", name: "List Edited", color: "#7AAD52", events: D.checklists.filter((c) => local(c.updatedAt) !== local(c.createdAt)).map((c) => ({ title: `Edited: ${c.title}`, date: local(c.updatedAt) })) },
+      { id: "calendar.jottick_list_due_dates", name: "List Due Dates", color: "#10B981", events: [] },
+      { id: "calendar.jottick_task_due_dates", name: "Task Due Dates", color: "#F9E900", events: [] },
+    ];
+    for (const c of D.checklists) this.walk(c.items, (it) => it.dueDate && cals[5].events.push({ title: `${it.completed ? "✓ " : ""}${it.text}`, date: it.dueDate, time: it.dueTime || "", description: c.title }));
+    for (const t of D.tasks) this.walk(t.items, (it) => it.dueDate && cals[6].events.push({ title: `${it.status === "completed" ? "✓ " : ""}${it.text}`, date: it.dueDate, time: it.dueTime || "", description: t.title }));
+    for (const src of D.ical_sources) {
+      cals.push({ id: `calendar.jottick_ical_${src.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`, name: `iCal ${src.name}`, color: "#A855F7", events: D.imported_events.filter((e) => e.source === src.name).map((e) => ({ title: e.title, date: e.date, end: e.end_date, time: e.time || "" })) });
+    }
+    return cals;
+  }
+
+  todoLists() {
+    return this.data.checklists.map((c) => ({ id: c.id, entity: `todo.jottick_to_do_${c.title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`, name: `JotTick To do: ${c.title}`, list: c }));
+  }
+
+  act(service, d) {
+    this.run(service, d);
+    this.changed();
+  }
+
+  assist(raw) {
+    const text = String(raw || "").trim().replace(/[.!?]+$/, "");
+    const low = text.toLowerCase();
+    const findList = (name, kind = "checklist") => {
+      const n = name.toLowerCase().replace(/^(the|my)\s+/, "").replace(/\s+(task\s+)?list$/, "").trim();
+      const list = kind === "task" ? this.data.tasks : this.data.checklists;
+      return list.find((p) => p.title.toLowerCase() === n) || list.find((p) => p.title.toLowerCase().includes(n));
+    };
+    let m;
+    if ((m = /^(?:add|put) (.+?) (?:to|on) (?:the |my )?(.+?)(?: list)?$/i.exec(text))) {
+      const list = findList(m[2]);
+      if (!list) return `I could not find a list called ${m[2]}`;
+      this.act("add_checklist_item", { checklist_id: list.id, text: m[1] });
+      return `Added ${m[1]} to ${list.title}`;
+    }
+    if ((m = /^(?:what is|what's|whats) on (?:the |my )?(.+?)(?: list)?$/i.exec(text))) {
+      const list = findList(m[1]);
+      if (!list) return `I could not find a list called ${m[1]}`;
+      const open = this.openItems("checklist", list);
+      return open.length ? `${list.title} has ${open.length} ${open.length === 1 ? "item" : "items"}: ${open.join(", ")}` : `${list.title} is all done`;
+    }
+    if ((m = /^(?:check off|check|tick off|tick) (.+?) (?:on|in|from) (?:the |my )?(.+?)(?: list)?$/i.exec(text))) {
+      const list = findList(m[2]);
+      if (!list) return `I could not find a list called ${m[2]}`;
+      const hit = [];
+      this.walk(list.items, (it) => { if (!hit.length && it.text.toLowerCase() === m[1].toLowerCase()) hit.push(it); });
+      if (!hit.length) return `${m[1]} is not on ${list.title}`;
+      this.act("check_item", { checklist_id: list.id, item_id: hit[0].id });
+      return `Checked off ${hit[0].text}`;
+    }
+    if ((m = /^(?:set|mark|move) (.+?) (?:to|as) (.+?) (?:on|in) (?:the )?(.+?)(?: task)?(?: list)?$/i.exec(text)) || (m = /^(?:complete|finish|done with) (.+?) (?:on|in) (?:the )?(.+?)(?: task)?(?: list)?$/i.exec(text))) {
+      const completing = /^(complete|finish|done with)/i.test(low);
+      const listName = completing ? m[2] : m[3];
+      const list = findList(listName, "task");
+      if (!list) return `I could not find a task list called ${listName}`;
+      const want = completing ? "completed" : m[2].toLowerCase().replace(/\s+/g, "_").replace(/^to_do$/, "todo").replace(/^done$/, "completed");
+      const status = list.statuses.find((s) => s.id === want || s.label.toLowerCase() === m[2]?.toLowerCase());
+      if (!status) return `${list.title} has no ${m[2]} column`;
+      const hit = [];
+      this.walk(list.items, (it) => { if (!hit.length && it.text.toLowerCase() === m[1].toLowerCase()) hit.push(it); });
+      if (!hit.length) return `I could not find ${m[1]} on ${list.title}`;
+      this.act("update_task_item_status", { task_id: list.id, item_id: hit[0].id, status: status.id });
+      return completing ? `Completed ${hit[0].text}` : `Moved ${hit[0].text} to ${status.label.toLowerCase()}`;
+    }
+    if ((m = /^thought (.+)$/i.exec(text))) {
+      this.act("create_note", { title: `Thought ${new Date().toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`, content: m[1] });
+      return "Thought saved";
+    }
+    if ((m = /^(?:make|create|new) (?:a )?(?:new )?note (?:called )?(.+?)(?: content (.+))?$/i.exec(text))) {
+      this.act("create_note", { title: m[1], content: m[2] || "" });
+      return `Created note ${m[1]}`;
+    }
+    if ((m = /^remind (me|[a-z]+) (?:to )?(.+?) in (\d+) (minute|minutes|min|hour|hours)$/i.exec(text)) || (m = /^remind (me|[a-z]+) in (\d+) (minute|minutes|min|hour|hours) to (.+)$/i.exec(text))) {
+      const order = /^remind (me|[a-z]+) in/i.test(text);
+      const who = m[1].toLowerCase();
+      const what = order ? m[4] : m[2];
+      const amount = Number(order ? m[2] : m[3]);
+      const unit = order ? m[3] : m[4];
+      const target = who === "me" ? this.data.user_devices.demo?.device : this.data.aliases[who];
+      if (!target) return `I do not know who ${who} is. Add a name under Settings in JotTick`;
+      const minutes = unit.startsWith("h") ? amount * 60 : amount;
+      const shown = Math.min(minutes, 1);
+      const note = { id: `reminder_${Date.now()}`, title: `Reminder (${new Date(Date.now() + minutes * 60000).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })})`, content: what, images: [], createdAt: nowIso(), updatedAt: nowIso() };
+      this.data.notes.push(note);
+      this.data.scheduled_notes[`${note.id}_sched`] = { note_id: note.id, title: note.title, message: what, targets: target, scheduled_time: new Date(Date.now() + shown * 20000).toISOString(), auto_delete: true };
+      this.changed();
+      return `OK, I'll remind ${who === "me" ? "you" : who} to ${what} in ${amount} ${unit}. (The demo sends it in about 20 seconds.)`;
+    }
+    return "Sorry, I did not understand that. Try one of the examples.";
   }
 
   tick() {
     const now = Date.now();
     let changed = false;
+    const minutes = { "30 minutes": 30, "1 hour": 60, "2 hours": 120, "4 hours": 240, "8 hours": 480, "12 hours": 720, "Once a day": 1440 };
+    const hhmm = `${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+    for (const [id, r] of Object.entries(this.data.reminders)) {
+      const last = r.last_sent ? new Date(r.last_sent).getTime() : 0;
+      if (hhmm < (r.start || "00:00") || hhmm > (r.end || "23:59")) continue;
+      if (last && now - last < (minutes[r.interval] || 60) * 60000) continue;
+      if (this.sendReminder(id)) changed = true;
+    }
     for (const [id, s] of Object.entries(this.data.scheduled_notes)) {
       if (new Date(s.scheduled_time).getTime() <= now) {
         this.notify(s.targets, s.title, s.message);

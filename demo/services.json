@@ -1,0 +1,767 @@
+[
+ {
+  "service": "jottick.create_note",
+  "name": "Create Note",
+  "description": "Create a new note",
+  "fields": [
+   "title",
+   "content",
+   "note_id"
+  ]
+ },
+ {
+  "service": "jottick.update_note",
+  "name": "Update Note",
+  "description": "Update an existing note",
+  "fields": [
+   "note_id",
+   "title",
+   "content"
+  ]
+ },
+ {
+  "service": "jottick.delete_note",
+  "name": "Delete Note",
+  "description": "Delete a note",
+  "fields": [
+   "note_id"
+  ]
+ },
+ {
+  "service": "jottick.add_note_image",
+  "name": "Add Note Image",
+  "description": "Add an image to a note from base64 data",
+  "fields": [
+   "note_id",
+   "image_data",
+   "filename",
+   "caption"
+  ]
+ },
+ {
+  "service": "jottick.add_note_image_from_path",
+  "name": "Add Note Image from Path",
+  "description": "Add an image to a note from a local file path",
+  "fields": [
+   "note_id",
+   "source_path",
+   "caption"
+  ]
+ },
+ {
+  "service": "jottick.delete_note_image",
+  "name": "Delete Note Image",
+  "description": "Delete a specific image from a note",
+  "fields": [
+   "note_id",
+   "image_id"
+  ]
+ },
+ {
+  "service": "jottick.update_note_image_caption",
+  "name": "Update Note Image Caption",
+  "description": "Update the caption of an image",
+  "fields": [
+   "note_id",
+   "image_id",
+   "caption"
+  ]
+ },
+ {
+  "service": "jottick.reorder_note_images",
+  "name": "Reorder Note Images",
+  "description": "Reorder images in a note",
+  "fields": [
+   "note_id",
+   "image_ids"
+  ]
+ },
+ {
+  "service": "jottick.create_checklist",
+  "name": "Create Checklist",
+  "description": "Create a new checklist",
+  "fields": [
+   "title",
+   "type"
+  ]
+ },
+ {
+  "service": "jottick.update_checklist",
+  "name": "Update Checklist",
+  "description": "Update checklist title",
+  "fields": [
+   "checklist_id",
+   "title"
+  ]
+ },
+ {
+  "service": "jottick.delete_checklist",
+  "name": "Delete Checklist",
+  "description": "Delete a checklist",
+  "fields": [
+   "checklist_id"
+  ]
+ },
+ {
+  "service": "jottick.add_checklist_item",
+  "name": "Add Checklist Item",
+  "description": "Add an item to a checklist",
+  "fields": [
+   "checklist_id",
+   "text",
+   "status",
+   "parent_index",
+   "parent_item_id",
+   "due_date",
+   "due_time",
+   "points",
+   "assigned_to"
+  ]
+ },
+ {
+  "service": "jottick.check_item",
+  "name": "Check Item",
+  "description": "Mark checklist item as completed",
+  "fields": [
+   "checklist_id",
+   "item_index",
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.uncheck_item",
+  "name": "Uncheck Item",
+  "description": "Mark checklist item as incomplete",
+  "fields": [
+   "checklist_id",
+   "item_index",
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.check_all_items",
+  "name": "Check All Items",
+  "description": "Mark all items in a checklist as checked",
+  "fields": [
+   "checklist_id"
+  ]
+ },
+ {
+  "service": "jottick.uncheck_all_items",
+  "name": "Uncheck All Items",
+  "description": "Mark all items in a checklist as unchecked",
+  "fields": [
+   "checklist_id"
+  ]
+ },
+ {
+  "service": "jottick.delete_checklist_item",
+  "name": "Delete Checklist Item",
+  "description": "Delete an item from a checklist",
+  "fields": [
+   "checklist_id",
+   "item_index",
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.set_checklist_item_due_date",
+  "name": "Set Checklist Item Due Date",
+  "description": "Set a due date on a checklist item",
+  "fields": [
+   "checklist_id",
+   "item_index",
+   "item_id",
+   "due_date",
+   "due_time",
+   "notify_overdue"
+  ]
+ },
+ {
+  "service": "jottick.clear_checklist_item_due_date",
+  "name": "Clear Checklist Item Due Date",
+  "description": "Remove due date from a checklist item",
+  "fields": [
+   "checklist_id",
+   "item_index",
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.update_checklist_item",
+  "name": "Update Checklist Item",
+  "description": "Update a checklist item's text or completed status",
+  "fields": [
+   "checklist_id",
+   "item_index",
+   "item_id",
+   "text",
+   "completed",
+   "assigned_to"
+  ]
+ },
+ {
+  "service": "jottick.reorder_checklist_items",
+  "name": "Reorder Checklist Items",
+  "description": "Reorder items in a checklist",
+  "fields": [
+   "checklist_id",
+   "item_indices",
+   "item_ids"
+  ]
+ },
+ {
+  "service": "jottick.create_task",
+  "name": "Create Task List",
+  "description": "Create a new task list",
+  "fields": [
+   "title"
+  ]
+ },
+ {
+  "service": "jottick.update_task",
+  "name": "Update Task List",
+  "description": "Update task list title",
+  "fields": [
+   "task_id",
+   "title"
+  ]
+ },
+ {
+  "service": "jottick.delete_task",
+  "name": "Delete Task List",
+  "description": "Delete a task list",
+  "fields": [
+   "task_id"
+  ]
+ },
+ {
+  "service": "jottick.add_task_item",
+  "name": "Add Task Item",
+  "description": "Add an item to a task list",
+  "fields": [
+   "task_id",
+   "text",
+   "status",
+   "parent_index",
+   "parent_item_id",
+   "due_date",
+   "due_time",
+   "points",
+   "assigned_to"
+  ]
+ },
+ {
+  "service": "jottick.update_task_item_status",
+  "name": "Update Task Item Status",
+  "description": "Change task item status",
+  "fields": [
+   "task_id",
+   "item_index",
+   "item_id",
+   "status"
+  ]
+ },
+ {
+  "service": "jottick.delete_task_item",
+  "name": "Delete Task Item",
+  "description": "Delete an item from a task list",
+  "fields": [
+   "task_id",
+   "item_index",
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.create_task_status",
+  "name": "Create Task Status",
+  "description": "Add a new Kanban column",
+  "fields": [
+   "task_id",
+   "status_id",
+   "label",
+   "color",
+   "order"
+  ]
+ },
+ {
+  "service": "jottick.update_task_status",
+  "name": "Update Task Status",
+  "description": "Update a Kanban column",
+  "fields": [
+   "task_id",
+   "status_id",
+   "label",
+   "color",
+   "order"
+  ]
+ },
+ {
+  "service": "jottick.delete_task_status",
+  "name": "Delete Task Status",
+  "description": "Delete a Kanban column",
+  "fields": [
+   "task_id",
+   "status_id",
+   "move_to"
+  ]
+ },
+ {
+  "service": "jottick.set_task_item_due_date",
+  "name": "Set Task Item Due Date",
+  "description": "Set a due date on a task item",
+  "fields": [
+   "task_id",
+   "item_index",
+   "item_id",
+   "due_date",
+   "due_time",
+   "notify_overdue"
+  ]
+ },
+ {
+  "service": "jottick.clear_task_item_due_date",
+  "name": "Clear Task Item Due Date",
+  "description": "Remove due date from a task item",
+  "fields": [
+   "task_id",
+   "item_index",
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.update_task_item",
+  "name": "Update Task Item",
+  "description": "Update a task item's text or status",
+  "fields": [
+   "task_id",
+   "item_index",
+   "item_id",
+   "text",
+   "status",
+   "assigned_to"
+  ]
+ },
+ {
+  "service": "jottick.reorder_task_items",
+  "name": "Reorder Task Items",
+  "description": "Reorder items in a task list",
+  "fields": [
+   "task_id",
+   "item_indices",
+   "item_ids"
+  ]
+ },
+ {
+  "service": "jottick.import_ical",
+  "name": "Import iCal",
+  "description": "Import events from an iCal/ICS URL",
+  "fields": [
+   "url",
+   "name",
+   "auto_refresh"
+  ]
+ },
+ {
+  "service": "jottick.remove_ical_import",
+  "name": "Remove iCal Import",
+  "description": "Remove an imported iCal source and all its events",
+  "fields": [
+   "source_id",
+   "url"
+  ]
+ },
+ {
+  "service": "jottick.refresh_ical_imports",
+  "name": "Refresh iCal Imports",
+  "description": "Manually refresh all imported iCal sources",
+  "fields": []
+ },
+ {
+  "service": "jottick.export_ical",
+  "name": "Export iCal",
+  "description": "Generate an iCal file from JotTick data",
+  "fields": [
+   "filename",
+   "include_notes",
+   "include_lists",
+   "include_tasks",
+   "include_reminders"
+  ]
+ },
+ {
+  "service": "jottick.duplicate_note",
+  "name": "Duplicate Note",
+  "description": "Create a copy of an existing note",
+  "fields": [
+   "note_id",
+   "new_title"
+  ]
+ },
+ {
+  "service": "jottick.duplicate_checklist",
+  "name": "Duplicate Checklist",
+  "description": "Create a copy of an existing checklist",
+  "fields": [
+   "checklist_id",
+   "new_title"
+  ]
+ },
+ {
+  "service": "jottick.duplicate_task",
+  "name": "Duplicate Task",
+  "description": "Create a copy of an existing task list",
+  "fields": [
+   "task_id",
+   "new_title"
+  ]
+ },
+ {
+  "service": "jottick.create_points_user",
+  "name": "Create Points User",
+  "description": "Create a new points user",
+  "fields": [
+   "name",
+   "user_id",
+   "linked_ha_user",
+   "linked_device"
+  ]
+ },
+ {
+  "service": "jottick.update_points_user",
+  "name": "Update Points User",
+  "description": "Update an existing points user",
+  "fields": [
+   "user_id",
+   "name",
+   "linked_ha_user",
+   "linked_device"
+  ]
+ },
+ {
+  "service": "jottick.delete_points_user",
+  "name": "Delete Points User",
+  "description": "Delete a points user",
+  "fields": [
+   "user_id"
+  ]
+ },
+ {
+  "service": "jottick.adjust_user_points",
+  "name": "Adjust User Points",
+  "description": "Add or remove points for a user",
+  "fields": [
+   "user_id",
+   "amount",
+   "reason",
+   "admin_id"
+  ]
+ },
+ {
+  "service": "jottick.claim_item_points",
+  "name": "Claim Item Points",
+  "description": "Award the points of a completed list or task item to a user",
+  "fields": [
+   "user_id",
+   "item_type",
+   "parent_id",
+   "item_index",
+   "item_id",
+   "points",
+   "claimed_by_admin"
+  ]
+ },
+ {
+  "service": "jottick.set_item_points",
+  "name": "Set Item Points",
+  "description": "Set the points value of a list or task item",
+  "fields": [
+   "item_type",
+   "parent_id",
+   "item_index",
+   "item_id",
+   "points"
+  ]
+ },
+ {
+  "service": "jottick.create_prize",
+  "name": "Create Prize",
+  "description": "Create a prize that users can redeem with points",
+  "fields": [
+   "name",
+   "cost",
+   "description",
+   "quantity"
+  ]
+ },
+ {
+  "service": "jottick.update_prize",
+  "name": "Update Prize",
+  "description": "Update an existing prize",
+  "fields": [
+   "prize_id",
+   "name",
+   "cost",
+   "description",
+   "quantity"
+  ]
+ },
+ {
+  "service": "jottick.delete_prize",
+  "name": "Delete Prize",
+  "description": "Delete a prize",
+  "fields": [
+   "prize_id"
+  ]
+ },
+ {
+  "service": "jottick.redeem_prize",
+  "name": "Redeem Prize",
+  "description": "Redeem a prize for a user and deduct its cost",
+  "fields": [
+   "user_id",
+   "prize_id"
+  ]
+ },
+ {
+  "service": "jottick.set_points_admins",
+  "name": "Set Points Admins",
+  "description": "Replace the list of points admins",
+  "fields": [
+   "admin_ids"
+  ]
+ },
+ {
+  "service": "jottick.add_points_admin",
+  "name": "Add Points Admin",
+  "description": "Make a points user an admin",
+  "fields": [
+   "admin_id"
+  ]
+ },
+ {
+  "service": "jottick.remove_points_admin",
+  "name": "Remove Points Admin",
+  "description": "Remove admin rights from a points user",
+  "fields": [
+   "admin_id"
+  ]
+ },
+ {
+  "service": "jottick.reset_user_points",
+  "name": "Reset User Points",
+  "description": "Reset the points of a user to zero",
+  "fields": [
+   "user_id",
+   "admin_id"
+  ]
+ },
+ {
+  "service": "jottick.deduct_user_points",
+  "name": "Deduct User Points",
+  "description": "Deduct points from a user",
+  "fields": [
+   "user_id",
+   "amount",
+   "reason",
+   "admin_id"
+  ]
+ },
+ {
+  "service": "jottick.create_achievement",
+  "name": "Create Achievement",
+  "description": "Create an achievement",
+  "fields": [
+   "name",
+   "description",
+   "points_threshold",
+   "achievement_id"
+  ]
+ },
+ {
+  "service": "jottick.update_achievement",
+  "name": "Update Achievement",
+  "description": "Update an existing achievement",
+  "fields": [
+   "achievement_id",
+   "name",
+   "description",
+   "points_threshold"
+  ]
+ },
+ {
+  "service": "jottick.delete_achievement",
+  "name": "Delete Achievement",
+  "description": "Delete an achievement",
+  "fields": [
+   "achievement_id"
+  ]
+ },
+ {
+  "service": "jottick.award_achievement",
+  "name": "Award Achievement",
+  "description": "Award an achievement to a user",
+  "fields": [
+   "user_id",
+   "achievement_id",
+   "admin_id"
+  ]
+ },
+ {
+  "service": "jottick.revoke_achievement",
+  "name": "Revoke Achievement",
+  "description": "Remove an awarded achievement from a user",
+  "fields": [
+   "user_id",
+   "achievement_id"
+  ]
+ },
+ {
+  "service": "jottick.clear_points_data",
+  "name": "Clear points data",
+  "description": "Permanently clears one kind of points data. Clearing users also clears user achievements and points admins.",
+  "fields": [
+   "scope"
+  ]
+ },
+ {
+  "service": "jottick.move_item",
+  "name": "Move Item",
+  "description": "Move an item next to another item with the same parent",
+  "fields": [
+   "item_type",
+   "parent_id",
+   "item_id",
+   "previous_item_id"
+  ]
+ },
+ {
+  "service": "jottick.set_reminder",
+  "name": "Set Reminder",
+  "description": "Send repeating notifications while a list or task list has open items",
+  "fields": [
+   "item_id",
+   "item_type",
+   "targets",
+   "interval",
+   "days",
+   "start",
+   "end",
+   "custom_title",
+   "custom_message"
+  ]
+ },
+ {
+  "service": "jottick.remove_reminder",
+  "name": "Remove Reminder",
+  "description": "Stop the reminder for a list or task list",
+  "fields": [
+   "item_id"
+  ]
+ },
+ {
+  "service": "jottick.set_recurring",
+  "name": "Set Recurring Reset",
+  "description": "Reset a list, task list or single item on a schedule",
+  "fields": [
+   "item_type",
+   "parent_id",
+   "item_id",
+   "reset_times",
+   "days",
+   "monthly_day",
+   "yearly_month",
+   "yearly_day"
+  ]
+ },
+ {
+  "service": "jottick.remove_recurring",
+  "name": "Remove Recurring Reset",
+  "description": "Stop a recurring reset",
+  "fields": [
+   "key"
+  ]
+ },
+ {
+  "service": "jottick.schedule_note",
+  "name": "Schedule Note",
+  "description": "Send a note as a notification at a set time",
+  "fields": [
+   "note_id",
+   "targets",
+   "scheduled_time",
+   "auto_delete",
+   "title",
+   "message"
+  ]
+ },
+ {
+  "service": "jottick.cancel_scheduled_note",
+  "name": "Cancel Scheduled Note",
+  "description": "Cancel a scheduled note",
+  "fields": [
+   "schedule_id"
+  ]
+ },
+ {
+  "service": "jottick.send_note",
+  "name": "Send Note",
+  "description": "Send a note as a notification now",
+  "fields": [
+   "note_id",
+   "targets"
+  ]
+ },
+ {
+  "service": "jottick.set_user_device",
+  "name": "Set User Device",
+  "description": "Save the notify service for a Home Assistant user",
+  "fields": [
+   "user_id",
+   "user_name",
+   "device"
+  ]
+ },
+ {
+  "service": "jottick.remove_user_device",
+  "name": "Remove User Device",
+  "description": "Forget the notify service saved for a user",
+  "fields": [
+   "user_id"
+  ]
+ },
+ {
+  "service": "jottick.set_aliases",
+  "name": "Set Reminder Names",
+  "description": "Names Assist can use for a device, such as mom or kitchen",
+  "fields": [
+   "names",
+   "device"
+  ]
+ },
+ {
+  "service": "jottick.remove_aliases",
+  "name": "Remove Reminder Names",
+  "description": "Remove one name, or every name for a device",
+  "fields": [
+   "device",
+   "name"
+  ]
+ },
+ {
+  "service": "jottick.update_settings",
+  "name": "Update Settings",
+  "description": "Change JotTick settings. Points settings need a points admin",
+  "fields": [
+   "settings"
+  ]
+ },
+ {
+  "service": "jottick.clear_schedules",
+  "name": "Clear Schedules",
+  "description": "Remove every reminder, repeat or scheduled note send. Needs a Home Assistant admin",
+  "fields": [
+   "scope"
+  ]
+ }
+]
